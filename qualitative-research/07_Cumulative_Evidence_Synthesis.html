@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 — Cumulative Evidence Synthesis</title>
+<meta name="author" content="Eldrin L. Deas, PhD">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   EDIT HERE FIRST — everything below is derived from these values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Palette — archival: blue-black ink, aged ochre, near-white paper */
+  --paper:      #FCFBF8;
+  --paper-2:    #F4F2EC;   /* panel tint */
+  --ink:        #191D26;   /* body text */
+  --ink-2:      #24304A;   /* structural blue-black: headings, table heads */
+  --ochre:      #9C6B1F;   /* the one accent: rails, markers, links */
+  --ochre-soft: #EFE3CB;
+  --slate:      #6B7280;   /* rail text, captions, secondary */
+  --hair:       #DEDACF;   /* hairlines */
+
+  /* Type */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style",
+           "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono",
+           "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --base:   1.0625rem;     /* body size */
+  --lh:     1.62;          /* body leading */
+  --measure: 34rem;        /* text column width — the readability constraint */
+  --rail:   7.5rem;        /* margin rail width */
+  --gap:    2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--base);
+  line-height: var(--lh);
+  /* never break a word mid-syllable — the fix for hyphen-split table labels */
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--ink-2); color: #fff; padding: .6rem 1rem;
+}
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.sheet {
+  max-width: calc(var(--rail) + var(--gap) + var(--measure) + 10rem);
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+
+a { color: var(--ochre); text-underline-offset: .18em; text-decoration-thickness: .06em; }
+a:hover { color: var(--ink-2); }
+
+/* ───────────────────────────── masthead ───────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--slate); margin: 0 0 2.25rem;
+}
+.eyebrow a { color: inherit; text-decoration: none; }
+.eyebrow a:hover { color: var(--ochre); }
+
+.masthead { margin-bottom: 3.5rem; }
+
+.mast-grid {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.folio {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 400; line-height: .9;
+  color: var(--ochre);
+  letter-spacing: -.02em;
+  display: block;
+  padding-top: .35rem;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.7rem);
+  line-height: 1.12; font-weight: 600; letter-spacing: -.012em;
+  color: var(--ink-2);
+  margin: 0 0 .7rem;
+  max-width: 22ch;
+}
+
+.deck {
+  font-size: 1.05rem; font-style: italic; color: var(--slate);
+  margin: 0; max-width: var(--measure);
+}
+
+.byline {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 2.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* ───────────────────────────── contents ───────────────────────────────── */
+.toc {
+  margin: 0 0 3.5rem;
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.toc__h {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--slate); margin: 0 0 .7rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.toc li { margin: 0; border-top: 1px solid var(--hair); }
+.toc li:last-child { border-bottom: 1px solid var(--hair); }
+.toc a {
+  display: flex; gap: .9rem; align-items: baseline;
+  padding: .5rem 0; text-decoration: none; color: var(--ink);
+  font-size: .95rem;
+}
+.toc a span {
+  font-family: var(--mono); font-size: .72rem; color: var(--ochre);
+  flex: 0 0 2.6rem;
+}
+.toc a:hover { color: var(--ochre); }
+
+/* ───────────────────────────── headings ───────────────────────────────── */
+main h2, main h3, main h4 {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: baseline;
+  break-after: avoid; page-break-after: avoid;
+}
+
+main h2 {
+  font-size: 1.45rem; font-weight: 600; letter-spacing: -.008em;
+  line-height: 1.25; color: var(--ink-2);
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink-2);
+}
+main h2:first-child { margin-top: 0; }
+
+main h3 {
+  font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+  color: var(--ink-2);
+  margin: 2.3rem 0 .6rem;
+}
+
+main h4 {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 1.9rem 0 .5rem;
+}
+
+/* the margin rail: section numbers and timecodes, set like margin codes */
+.rail {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 400; letter-spacing: .04em;
+  color: var(--ochre);
+  text-align: right;
+  white-space: nowrap;
+  padding-top: .18em;
+}
+main h2 .rail { font-size: .95rem; }
+.ht { min-width: 0; }
+
+/* ───────────────────────────── body text ──────────────────────────────── */
+main p, main ul, main ol, main hr {
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gap));
+}
+main p { margin-top: 0; margin-bottom: 1.05rem; }
+
+main ul, main ol { padding-left: 1.15rem; margin-bottom: 1.25rem; }
+main li { margin-bottom: .42rem; }
+main li > ul, main li > ol { margin-top: .42rem; margin-bottom: .2rem; margin-left: 0; }
+
+main li.check { list-style: none; margin-left: -1.15rem; display: flex; gap: .6rem; }
+.box { font-family: var(--mono); color: var(--ochre); flex: 0 0 auto; }
+
+strong { font-weight: 700; color: var(--ink-2); }
+
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); padding: .1em .35em; border-radius: 2px;
+  color: #6E4A12;
+}
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2.6rem 0 2.6rem calc(var(--rail) + var(--gap)); }
+
+/* ───────────────────────────── asides ─────────────────────────────────── */
+.aside {
+  margin: 1.5rem 0 1.5rem calc(var(--rail) + var(--gap));
+  max-width: var(--measure);
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ochre);
+  break-inside: avoid;
+}
+.aside > p:last-child, .aside > ul:last-child, .aside > ol:last-child { margin-bottom: 0; }
+.aside p, .aside ul, .aside ol { margin-left: 0; max-width: none; }
+.aside ul, .aside ol { padding-left: 1.1rem; }
+.aside p { font-size: .97rem; }
+
+.aside--note { background: transparent; border-left-color: var(--hair); padding-top: .3rem; padding-bottom: .3rem; }
+.aside--note p { color: var(--slate); font-style: italic; }
+.aside__tag {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+  margin-bottom: .35rem;
+}
+
+/* ─────────────────── panels: forms and flow diagrams ──────────────────── */
+/* These are fill-in templates and process maps, not source code — so they
+   read as light paper forms, never inverted slabs. */
+.panel {
+  margin: 1.6rem 0 1.9rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.panel figcaption {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  padding: .55rem .95rem .45rem;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hair);
+}
+.panel pre {
+  margin: 0; padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: .765rem; line-height: 1.55;
+  color: #2C3242;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.panel--flow pre { color: var(--ink-2); }
+
+/* ───────────────────────────── tables ─────────────────────────────────── */
+.table-wrap {
+  margin: 1.5rem 0 2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 9rem);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .845rem;
+  line-height: 1.45;
+}
+thead th {
+  background: var(--ink-2); color: #F7F5F0;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  text-align: left; vertical-align: bottom;
+  padding: .6rem .75rem;
+  /* header labels must never split mid-word */
+  white-space: nowrap;
+}
+tbody td, tbody th {
+  padding: .62rem .75rem;
+  vertical-align: top;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-weight: 400;
+}
+tbody th[scope="row"] {
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-2); font-weight: 500;
+  line-height: 1.35;
+}
+/* first columns are labels — give them room so words stay whole */
+tbody td:first-child, tbody th:first-child, thead th:first-child { min-width: 7.75rem; }
+.t--stub tbody th[scope="row"],
+.t--stub thead th.stub { min-width: 9.5rem; }
+tbody tr:nth-child(even) { background: #F8F6F1; }
+table strong { color: var(--ink-2); }
+
+/* ───────────────────────────── colophon ───────────────────────────────── */
+.colophon {
+  margin-top: 4.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--hair);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--slate);
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.colophon p { margin: 0; }
+
+/* ───────────────────────────── index page ─────────────────────────────── */
+.masthead--index { margin-bottom: 3rem; }
+.index-title {
+  font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.04;
+  font-weight: 600; letter-spacing: -.02em; color: var(--ink-2);
+  margin: 0 0 1.2rem; max-width: none;
+}
+.contents { list-style: none; margin: 0; padding: 0; max-width: none; }
+.contents li { border-top: 1px solid var(--hair); }
+.contents li:last-child { border-bottom: 1px solid var(--hair); }
+.contents a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: baseline;
+  padding: 1.05rem .25rem; text-decoration: none; color: var(--ink);
+  transition: background .12s ease;
+}
+.contents a:hover { background: var(--paper-2); }
+.contents .folio { font-size: 1.05rem; padding: 0; }
+.c-t { font-weight: 600; color: var(--ink-2); }
+.c-d { font-size: .92rem; color: var(--slate); font-style: italic; }
+
+/* ───────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 860px) {
+  :root { --rail: 0rem; --gap: 0rem; --measure: 100%; }
+  .sheet { padding: 2.25rem 1.25rem 3rem; }
+  main h2, main h3, main h4, .mast-grid { display: block; }
+  main p, main ul, main ol, main hr, .aside, .panel, .table-wrap, .toc, .colophon {
+    margin-left: 0; padding-left: 0;
+  }
+  .aside { padding-left: 1.1rem; }
+  /* dense reference tables scroll rather than compress — squeezing them is
+     what splits words mid-syllable */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 32rem; }
+  .table-wrap::after {
+    content: "Scroll for full table →";
+    display: block; font-family: var(--mono); font-size: .6rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--slate); padding: .4rem 0 .1rem;
+  }
+  .panel pre { padding-left: .9rem; }
+  .toc { padding-left: 0; }
+  .colophon { padding-left: 0; }
+  .rail {
+    display: inline-block; text-align: left; margin-bottom: .25rem;
+    padding-top: 0;
+  }
+  main h2 .rail, main h3 .rail { display: block; }
+  .folio { font-size: 1.6rem; margin-bottom: .5rem; }
+  .contents a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .c-d { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ───────────────────────────── print ──────────────────────────────────── */
+@media print {
+  :root { --rail: 5.5rem; --gap: 1rem; --measure: 100%; }
+  body { background: #fff; font-size: 10pt; }
+  .sheet { max-width: none; padding: 0; }
+  .toc, .skip, .colophon a { display: none; }
+  a { color: inherit; text-decoration: none; }
+  main h2 { break-after: avoid; }
+  .panel, .aside, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .panel pre { font-size: 7.6pt; white-space: pre-wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   The blocks below were ASCII in the source. They are research instruments —
+   forms, ladders, codebook entries, process maps — so they are set as such,
+   in the page's own type, never as monospace code.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp {
+  margin: 1.7rem 0 2.2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  break-inside: avoid;
+}
+.cmp__cap {
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 0 0 .7rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* ── decision ladder ─────────────────────────────────────────────────── */
+.ladder { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__rule {
+  display: grid; grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: .9rem; align-items: start;
+  padding: .95rem 0; margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ladder__rule:first-child { border-top: 1px solid var(--hair); }
+.ladder__n {
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+  padding-top: .18rem;
+}
+.ladder__q {
+  font-weight: 600; color: var(--ink-2); margin: 0 0 .25rem;
+  font-size: 1rem; line-height: 1.4; max-width: none;
+}
+.ladder__gloss {
+  margin: 0 0 .5rem; font-style: italic; color: var(--slate);
+  font-size: .92rem; max-width: none;
+}
+.ladder__out { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__out li {
+  position: relative; padding-left: 1.35rem; margin-bottom: .3rem;
+  font-size: .95rem;
+}
+.ladder__out li::before {
+  content: "→"; position: absolute; left: 0; top: 0;
+  color: var(--ochre); font-family: var(--mono); font-size: .85rem;
+}
+
+/* ── research form ───────────────────────────────────────────────────── */
+.cmp--form {
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--ink-2);
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+.cmp--form .cmp__cap { color: var(--ink-2); font-weight: 600; }
+
+.form__meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .4rem 1.6rem;
+  padding-bottom: 1rem; margin-bottom: .4rem;
+  border-bottom: 1px solid var(--hair);
+}
+.form__sec { margin-top: 1.4rem; }
+.form__h {
+  display: flex; align-items: baseline; gap: .65rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  margin: 0 0 .55rem;
+}
+.form__n {
+  color: var(--ochre); font-size: .68rem;
+  flex: 0 0 auto;
+}
+
+.fld { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .34rem; }
+.fld--sub { padding-left: 1.2rem; }
+.fld__l {
+  font-size: .875rem; color: var(--ink); flex: 0 0 auto; max-width: 68%;
+}
+.fld__fill {
+  flex: 1 1 auto; height: 0; align-self: flex-end;
+  border-bottom: 1px dotted #C8C2B4; margin-bottom: .22rem;
+}
+.fld__v {
+  font-size: .875rem; color: var(--ink-2); font-weight: 600;
+  flex: 1 1 auto; min-width: 0;
+}
+.fld--block { display: block; }
+.fld--block .fld__l { display: block; margin-bottom: .05rem; }
+.fld--block .fld__v { display: block; font-weight: 400; color: var(--ink); }
+.form--blank .fld__l { color: var(--slate); }
+
+/* ── codebook entries ────────────────────────────────────────────────── */
+.entry {
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  background: #FFFDF8; padding: 1.05rem 1.2rem; margin-bottom: 1rem;
+}
+.entry:last-child { margin-bottom: 0; }
+.entry__code {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  color: var(--ink-2); letter-spacing: .04em;
+  margin: 0 0 .7rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--hair); max-width: none;
+}
+.entry__dl { margin: 0; }
+.entry__row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .9rem; padding: .3rem 0;
+}
+.entry__row dt {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); padding-top: .2rem;
+}
+.entry__row dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* ── numbered process ────────────────────────────────────────────────── */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; max-width: none; }
+.steps li {
+  counter-increment: s; position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  border-top: 1px solid var(--hair); font-size: .95rem;
+}
+.steps li:last-child { border-bottom: 1px solid var(--hair); }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: .55rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+}
+
+/* ── label / description pairs ───────────────────────────────────────── */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.pair {
+  display: grid; grid-template-columns: 1.6rem 9.5rem minmax(0, 1fr);
+  gap: .9rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--hair);
+}
+.pairs .pair:last-child { border-bottom: 1px solid var(--hair); }
+.pair__n { font-family: var(--mono); font-size: .74rem; color: var(--ochre); }
+.pair__l {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+}
+.pair__d { font-size: .93rem; color: var(--ink); }
+
+/* ── the two-speed branch ────────────────────────────────────────────── */
+.cmp--branch { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.branch__src {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: #F7F5F0; border-radius: 2px;
+  padding: 1.1rem .6rem; text-align: center;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.branch__arms { display: grid; gap: .75rem; }
+.branch__arm {
+  position: relative; background: #FFFDF8;
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  padding: .8rem 1rem;
+}
+.branch__arm::before {
+  content: ""; position: absolute; left: -1.25rem; top: 50%;
+  width: 1.1rem; height: 1px; background: var(--hair);
+}
+.branch__arm h5 {
+  margin: 0 0 .3rem; font-size: .95rem; color: var(--ink-2);
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.branch__arm h5 em {
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); font-style: normal;
+}
+.branch__arm p { margin: 0 0 .2rem; font-size: .88rem; max-width: none; }
+.branch__out { color: var(--ochre); font-style: italic; }
+
+.t--matrix tbody th[scope="row"] { font-family: var(--serif); font-size: .84rem; }
+
+@media (max-width: 860px) {
+  .cmp { margin-left: 0; }
+  .cmp--branch { grid-template-columns: 1fr; }
+  .branch__arm::before { display: none; }
+  .entry__row { grid-template-columns: 1fr; gap: .1rem; }
+  .pair { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .pair__d { grid-column: 2; }
+  .cmp--form { padding: 1.1rem 1rem 1.2rem; }
+  .fld { flex-wrap: wrap; }
+  .fld__l { max-width: 100%; }
+}
+.ph { color: var(--slate); font-style: italic; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html">Qualitative Employee Listening</a></p>
+    <div class="mast-grid">
+      <span class="folio">07</span>
+      <div>
+        <h1>Cumulative Evidence Synthesis</h1>
+        <p class="deck">A meta-ethnographic protocol for the internal study archive</p>
+      </div>
+    </div>
+    <p class="byline">Eldrin L. Deas, PhD</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents"><p class="toc__h">Contents</p><ol><li><a href="#the-problem"><span>1</span>The problem</a></li><li><a href="#when-to-run-a-synthesis"><span>2</span>When to run a synthesis</a></li><li><a href="#protocol"><span>3</span>Protocol</a></li><li><a href="#confidence-in-synthesized-findings"><span>4</span>Confidence in synthesized findings</a></li><li><a href="#worked-mini-example"><span>5</span>Worked mini-example</a></li><li><a href="#making-the-archive-synthesizable-going-forward"><span>6</span>Making the archive synthesizable going forward</a></li></ol></nav>
+
+  <main id="main">
+<h2 id="the-problem"><span class="rail">1</span><span class="ht">The problem</span></h2>
+<p>Every mature listening function has an archive: engagement study readouts, onboarding research, exit interview analyses, program evaluations, UX studies of internal tools, culture assessments commissioned by three different teams over five years. Almost none of it gets used. The reasons are structural — findings live in slide decks with no retrievable underlying data, they were written for a specific decision and framed in that decision's language, and nobody has the method to combine them.</p>
+<p>So the same questions get asked again, on the same employees, arriving at similar answers, three years apart. That is institutional amnesia with a research budget attached, and it burns the one resource a listening function cannot replenish: employee willingness to participate.</p>
+<p><strong>Qualitative findings can be synthesized.</strong> The method is <em>meta-ethnography</em> — Noblit and Hare's interpretive approach, developed precisely because aggregating qualitative studies statistically destroys the thing that makes them valuable. Meta-ethnography synthesizes by translating studies into one another's terms and producing an interpretation that goes beyond any individual study. It is the natural method for an internal archive, and it is close to unused in corporate people-analytics settings.</p>
+<p><strong>Disclosure:</strong> I've worked directly in this methodological tradition, including collaboration with George Noblit on meta-ethnographic work. This artifact is the applied version of that.</p>
+<h2 id="when-to-run-a-synthesis"><span class="rail">2</span><span class="ht">When to run a synthesis</span></h2>
+<ul><li><strong>At intake, always.</strong> Every request triggers an archive check before new fieldwork is scoped (Artifact 01). This alone will resolve some share of requests without touching a single employee.</li><li><strong>Before any Tier 3 study</strong>, as the first phase.</li><li><strong>Annually, on the two or three constructs the organization keeps returning to</strong> — usually some version of belonging, manager effectiveness, clarity, and workload.</li><li><strong>When a strategy question spans several prior studies</strong> that were each commissioned for a narrower purpose.</li></ul>
+<h2 id="protocol"><span class="rail">3</span><span class="ht">Protocol</span></h2>
+<h3 id="getting-started"><span class="rail">1</span><span class="ht">Getting started</span></h3>
+<p>Define the synthesis question. It is not the sum of the original studies' questions; it is a new question the archive might be able to answer. <em>"What do eleven internal studies collectively tell us about how employees experience clarity of expectations, and how has that changed?"</em></p>
+<h3 id="deciding-what-is-relevant"><span class="rail">2</span><span class="ht">Deciding what is relevant</span></h3>
+<p>Search the archive systematically, not by memory or by whoever's been here longest. Log inclusion and exclusion with reasons.</p>
+<p>Inclusion criteria, per study:</p>
+<ul><li>Addresses the construct, even under different terminology</li><li>Has retrievable findings beyond a summary slide — themes with supporting evidence at minimum</li><li>Method and population are documented well enough to assess transferability</li></ul>
+<p>Exclusion, with reasons logged: vendor deliverables with no method section; studies where only headline numbers survive; anything whose population is unrecoverable.</p>
+<p><strong>Expect the search to surface a governance problem.</strong> The first synthesis usually reveals that half the archive is unusable, which is itself a finding worth reporting — and the fix is Section 6 below.</p>
+<h3 id="reading-the-studies"><span class="rail">3</span><span class="ht">Reading the studies</span></h3>
+<p>Read each study for its <strong>concepts</strong>, not its conclusions. Build a concept inventory: what construct each study was actually working with, in that study's own words, and what population it drew on. Two studies using the word "belonging" are frequently working with two different constructs; two studies using different words are frequently working with the same one. Both cases are only visible at concept level.</p>
+<h3 id="determining-how-studies-relate"><span class="rail">4</span><span class="ht">Determining how studies relate</span></h3>
+<p>Compare each study's concepts against the others and classify:</p>
+<ul><li><strong>Reciprocal</strong> — concepts are directly translatable into each other</li><li><strong>Refutational</strong> — studies genuinely contradict one another</li><li><strong>Line of argument</strong> — studies address different parts of a larger whole that no single study captured</li></ul>
+<p>Most internal archives are dominated by line-of-argument relationships, because each study was scoped to a decision rather than to a construct. That is exactly the condition under which synthesis produces the most new value.</p>
+<h3 id="translating-studies-into-one-another"><span class="rail">5</span><span class="ht">Translating studies into one another</span></h3>
+<p>The analytic core. Build a translation table: rows = concepts, columns = studies, cells = how that study rendered that concept, in that study's language, with its evidence.</p>
+<div class="table-wrap"><table class="t--stub t--matrix"><thead><tr><th>CONCEPT</th><th>STUDY A (2023, onboarding, n=22, US/EMEA)</th><th>STUDY C (2024, manager eval, n=40, global)</th><th>STUDY G (2026, exit interviews, n=110, global)</th></tr></thead><tbody><tr><th scope="row">Knowing where you stand</th><td>"the fog" — first 90 days ambiguity</td><td>"calibration confidence" manager-side construct</td><td>"found out too late" exit-side construct</td></tr><tr><th scope="row">Follow-up as mechanism</th><td>not present in data</td><td>"checking in" framed as manager duty</td><td>"I stopped asking" employee agency</td></tr></tbody></table></div>
+<p>The empty cell is informative. A concept absent from a study's data may be absent from the experience, or absent from the protocol — and the audit trail tells you which. Concepts that are systematically absent from every protocol are the organization's blind spot, and identifying them is one of the most valuable things a synthesis produces.</p>
+<h3 id="synthesizing-the-translations"><span class="rail">6</span><span class="ht">Synthesizing the translations</span></h3>
+<p>Produce the <strong>line-of-argument synthesis</strong>: the account that holds across studies and explains more than any of them individually. Three questions discipline it:</p>
+<ol><li>What holds across all studies, all populations, all time points?</li><li>What holds only under stated conditions — which population, which period, which part of the organization?</li><li>What did any single study assert that the others contradict? <em>(Refutational findings are reported, not resolved by majority vote. A single well-designed study can be right against four weak ones.)</em></li></ol>
+<h3 id="expressing-the-synthesis"><span class="rail">7</span><span class="ht">Expressing the synthesis</span></h3>
+<p>Deliverable is a <strong>construct brief</strong>: three to five pages per construct, updated rather than replaced with each new study, containing —</p>
+<ul><li>What we now believe, with the evidence base and the confidence for each claim</li><li>Which populations the evidence covers and which it does not</li><li>What has changed over time, and whether the change is in the phenomenon or in how we measured it <em>(this distinction is routinely missed and routinely matters)</em></li><li>Open questions the archive cannot answer — <strong>the standing research agenda</strong></li><li>Studies that should not be relied on, and why</li></ul>
+<h2 id="confidence-in-synthesized-findings"><span class="rail">4</span><span class="ht">Confidence in synthesized findings</span></h2>
+<div class="table-wrap"><table><thead><tr><th>Level</th><th>Criteria</th></tr></thead><tbody><tr><td><strong>Established</strong></td><td>Consistent across ≥3 studies, ≥2 methods, ≥2 time points, ≥2 regions; no credible refutation</td></tr><tr><td><strong>Supported</strong></td><td>Consistent across ≥2 studies; limited population coverage; no refutation</td></tr><tr><td><strong>Indicated</strong></td><td>Single study, or multiple studies with a shared methodological limitation</td></tr><tr><td><strong>Contested</strong></td><td>Credible studies disagree; the disagreement is not resolvable from the archive</td></tr><tr><td><strong>Assumed</strong></td><td>Widely believed internally; <strong>no supporting evidence found in the archive</strong></td></tr></tbody></table></div>
+<p>The last row is the one that justifies the whole exercise. Every organization operates on a set of confident beliefs about its own people that nobody has ever tested — beliefs that entered as a plausible hypothesis in one deck and became a premise through repetition. Naming them, without contradicting them, is a genuine service and usually the most-discussed page of the brief.</p>
+<h2 id="worked-mini-example"><span class="rail">5</span><span class="ht">Worked mini-example</span></h2>
+<p><strong>Synthesis question:</strong> What does the archive tell us about how employees come to understand performance expectations?</p>
+<p><strong>Included:</strong> 6 studies, 2022–2026, n≈240 total, 4 regions, 3 methods.</p>
+<p><strong>Line-of-argument synthesis:</strong> Across all six studies, understanding of expectations is constructed <strong>laterally rather than vertically</strong> — employees calibrate primarily against observed peer behavior and against what visibly gets rewarded, and treat manager statements as one input among several rather than as the authoritative signal. Manager-side studies (C, E) frame expectation-setting as a transmission problem and measure whether the message was sent clearly. Employee-side studies (A, D, G) show reception is a triangulation problem, in which the manager's message is weighed against peer evidence. <strong>Neither study set contains this account; it exists only in the translation between them.</strong></p>
+<p><strong>Boundary:</strong> Holds strongly for corporate employees with 6+ months tenure. Thin evidence for first-90-days employees (only Study A) and no evidence at all for production or contingent populations.</p>
+<p><strong>Confidence:</strong> Established for the core mechanism; Indicated for the tenure boundary.</p>
+<p><strong>"Assumed" flag:</strong> Three separate program documents assert that expectation clarity is primarily driven by manager skill. Nothing in the archive supports that as the primary driver, and the synthesis suggests peer-visible reward signals may matter more. Not contradicted — untested.</p>
+<p><strong>Research agenda generated:</strong> (1) first-90-days calibration, prospectively rather than retrospectively; (2) production and contingent populations, entirely unstudied; (3) an experiment on the reward-visibility mechanism.</p>
+<h2 id="making-the-archive-synthesizable-going-forward"><span class="rail">6</span><span class="ht">Making the archive synthesizable going forward</span></h2>
+<p>Synthesis is only as good as what's retained. Every study, from the day the standard is adopted, deposits a <strong>synthesis record</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Why</th></tr></thead><tbody><tr><td>Construct(s) studied, in the study's own words</td><td>Enables concept-level search</td></tr><tr><td>Population, with explicit boundary</td><td>Enables transferability assessment</td></tr><tr><td>Method, n, sampling logic</td><td>Enables weighting</td></tr><tr><td>Themes with supporting evidence — not just headlines</td><td>Enables translation</td></tr><tr><td>Negative cases and boundary conditions</td><td>Prevents over-generalization downstream</td></tr><tr><td>What the study could not address</td><td>Enables gap analysis</td></tr><tr><td>Link to the audit trail</td><td>Enables re-analysis</td></tr></tbody></table></div>
+<p>Ten minutes per study at closeout. It converts a pile of decks into a body of knowledge, and it is the difference between a research function that gets smarter every year and one that starts over every time someone leaves.</p>
+  </main>
+
+  <footer class="colophon">
+    <p><a href="index.html">← All documents</a></p>
+    <p>Eldrin L. Deas, PhD</p>
+  </footer>
+</div>
+</body>
+</html>

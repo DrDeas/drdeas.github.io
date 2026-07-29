@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 — Analysis Protocol &amp; Codebook Standard</title>
+<meta name="author" content="Eldrin L. Deas, PhD">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   EDIT HERE FIRST — everything below is derived from these values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Palette — archival: blue-black ink, aged ochre, near-white paper */
+  --paper:      #FCFBF8;
+  --paper-2:    #F4F2EC;   /* panel tint */
+  --ink:        #191D26;   /* body text */
+  --ink-2:      #24304A;   /* structural blue-black: headings, table heads */
+  --ochre:      #9C6B1F;   /* the one accent: rails, markers, links */
+  --ochre-soft: #EFE3CB;
+  --slate:      #6B7280;   /* rail text, captions, secondary */
+  --hair:       #DEDACF;   /* hairlines */
+
+  /* Type */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style",
+           "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono",
+           "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --base:   1.0625rem;     /* body size */
+  --lh:     1.62;          /* body leading */
+  --measure: 34rem;        /* text column width — the readability constraint */
+  --rail:   7.5rem;        /* margin rail width */
+  --gap:    2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--base);
+  line-height: var(--lh);
+  /* never break a word mid-syllable — the fix for hyphen-split table labels */
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--ink-2); color: #fff; padding: .6rem 1rem;
+}
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.sheet {
+  max-width: calc(var(--rail) + var(--gap) + var(--measure) + 10rem);
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+
+a { color: var(--ochre); text-underline-offset: .18em; text-decoration-thickness: .06em; }
+a:hover { color: var(--ink-2); }
+
+/* ───────────────────────────── masthead ───────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--slate); margin: 0 0 2.25rem;
+}
+.eyebrow a { color: inherit; text-decoration: none; }
+.eyebrow a:hover { color: var(--ochre); }
+
+.masthead { margin-bottom: 3.5rem; }
+
+.mast-grid {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.folio {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 400; line-height: .9;
+  color: var(--ochre);
+  letter-spacing: -.02em;
+  display: block;
+  padding-top: .35rem;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.7rem);
+  line-height: 1.12; font-weight: 600; letter-spacing: -.012em;
+  color: var(--ink-2);
+  margin: 0 0 .7rem;
+  max-width: 22ch;
+}
+
+.deck {
+  font-size: 1.05rem; font-style: italic; color: var(--slate);
+  margin: 0; max-width: var(--measure);
+}
+
+.byline {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 2.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* ───────────────────────────── contents ───────────────────────────────── */
+.toc {
+  margin: 0 0 3.5rem;
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.toc__h {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--slate); margin: 0 0 .7rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.toc li { margin: 0; border-top: 1px solid var(--hair); }
+.toc li:last-child { border-bottom: 1px solid var(--hair); }
+.toc a {
+  display: flex; gap: .9rem; align-items: baseline;
+  padding: .5rem 0; text-decoration: none; color: var(--ink);
+  font-size: .95rem;
+}
+.toc a span {
+  font-family: var(--mono); font-size: .72rem; color: var(--ochre);
+  flex: 0 0 2.6rem;
+}
+.toc a:hover { color: var(--ochre); }
+
+/* ───────────────────────────── headings ───────────────────────────────── */
+main h2, main h3, main h4 {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: baseline;
+  break-after: avoid; page-break-after: avoid;
+}
+
+main h2 {
+  font-size: 1.45rem; font-weight: 600; letter-spacing: -.008em;
+  line-height: 1.25; color: var(--ink-2);
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink-2);
+}
+main h2:first-child { margin-top: 0; }
+
+main h3 {
+  font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+  color: var(--ink-2);
+  margin: 2.3rem 0 .6rem;
+}
+
+main h4 {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 1.9rem 0 .5rem;
+}
+
+/* the margin rail: section numbers and timecodes, set like margin codes */
+.rail {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 400; letter-spacing: .04em;
+  color: var(--ochre);
+  text-align: right;
+  white-space: nowrap;
+  padding-top: .18em;
+}
+main h2 .rail { font-size: .95rem; }
+.ht { min-width: 0; }
+
+/* ───────────────────────────── body text ──────────────────────────────── */
+main p, main ul, main ol, main hr {
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gap));
+}
+main p { margin-top: 0; margin-bottom: 1.05rem; }
+
+main ul, main ol { padding-left: 1.15rem; margin-bottom: 1.25rem; }
+main li { margin-bottom: .42rem; }
+main li > ul, main li > ol { margin-top: .42rem; margin-bottom: .2rem; margin-left: 0; }
+
+main li.check { list-style: none; margin-left: -1.15rem; display: flex; gap: .6rem; }
+.box { font-family: var(--mono); color: var(--ochre); flex: 0 0 auto; }
+
+strong { font-weight: 700; color: var(--ink-2); }
+
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); padding: .1em .35em; border-radius: 2px;
+  color: #6E4A12;
+}
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2.6rem 0 2.6rem calc(var(--rail) + var(--gap)); }
+
+/* ───────────────────────────── asides ─────────────────────────────────── */
+.aside {
+  margin: 1.5rem 0 1.5rem calc(var(--rail) + var(--gap));
+  max-width: var(--measure);
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ochre);
+  break-inside: avoid;
+}
+.aside > p:last-child, .aside > ul:last-child, .aside > ol:last-child { margin-bottom: 0; }
+.aside p, .aside ul, .aside ol { margin-left: 0; max-width: none; }
+.aside ul, .aside ol { padding-left: 1.1rem; }
+.aside p { font-size: .97rem; }
+
+.aside--note { background: transparent; border-left-color: var(--hair); padding-top: .3rem; padding-bottom: .3rem; }
+.aside--note p { color: var(--slate); font-style: italic; }
+.aside__tag {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+  margin-bottom: .35rem;
+}
+
+/* ─────────────────── panels: forms and flow diagrams ──────────────────── */
+/* These are fill-in templates and process maps, not source code — so they
+   read as light paper forms, never inverted slabs. */
+.panel {
+  margin: 1.6rem 0 1.9rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.panel figcaption {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  padding: .55rem .95rem .45rem;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hair);
+}
+.panel pre {
+  margin: 0; padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: .765rem; line-height: 1.55;
+  color: #2C3242;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.panel--flow pre { color: var(--ink-2); }
+
+/* ───────────────────────────── tables ─────────────────────────────────── */
+.table-wrap {
+  margin: 1.5rem 0 2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 9rem);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .845rem;
+  line-height: 1.45;
+}
+thead th {
+  background: var(--ink-2); color: #F7F5F0;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  text-align: left; vertical-align: bottom;
+  padding: .6rem .75rem;
+  /* header labels must never split mid-word */
+  white-space: nowrap;
+}
+tbody td, tbody th {
+  padding: .62rem .75rem;
+  vertical-align: top;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-weight: 400;
+}
+tbody th[scope="row"] {
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-2); font-weight: 500;
+  line-height: 1.35;
+}
+/* first columns are labels — give them room so words stay whole */
+tbody td:first-child, tbody th:first-child, thead th:first-child { min-width: 7.75rem; }
+.t--stub tbody th[scope="row"],
+.t--stub thead th.stub { min-width: 9.5rem; }
+tbody tr:nth-child(even) { background: #F8F6F1; }
+table strong { color: var(--ink-2); }
+
+/* ───────────────────────────── colophon ───────────────────────────────── */
+.colophon {
+  margin-top: 4.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--hair);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--slate);
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.colophon p { margin: 0; }
+
+/* ───────────────────────────── index page ─────────────────────────────── */
+.masthead--index { margin-bottom: 3rem; }
+.index-title {
+  font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.04;
+  font-weight: 600; letter-spacing: -.02em; color: var(--ink-2);
+  margin: 0 0 1.2rem; max-width: none;
+}
+.contents { list-style: none; margin: 0; padding: 0; max-width: none; }
+.contents li { border-top: 1px solid var(--hair); }
+.contents li:last-child { border-bottom: 1px solid var(--hair); }
+.contents a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: baseline;
+  padding: 1.05rem .25rem; text-decoration: none; color: var(--ink);
+  transition: background .12s ease;
+}
+.contents a:hover { background: var(--paper-2); }
+.contents .folio { font-size: 1.05rem; padding: 0; }
+.c-t { font-weight: 600; color: var(--ink-2); }
+.c-d { font-size: .92rem; color: var(--slate); font-style: italic; }
+
+/* ───────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 860px) {
+  :root { --rail: 0rem; --gap: 0rem; --measure: 100%; }
+  .sheet { padding: 2.25rem 1.25rem 3rem; }
+  main h2, main h3, main h4, .mast-grid { display: block; }
+  main p, main ul, main ol, main hr, .aside, .panel, .table-wrap, .toc, .colophon {
+    margin-left: 0; padding-left: 0;
+  }
+  .aside { padding-left: 1.1rem; }
+  /* dense reference tables scroll rather than compress — squeezing them is
+     what splits words mid-syllable */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 32rem; }
+  .table-wrap::after {
+    content: "Scroll for full table →";
+    display: block; font-family: var(--mono); font-size: .6rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--slate); padding: .4rem 0 .1rem;
+  }
+  .panel pre { padding-left: .9rem; }
+  .toc { padding-left: 0; }
+  .colophon { padding-left: 0; }
+  .rail {
+    display: inline-block; text-align: left; margin-bottom: .25rem;
+    padding-top: 0;
+  }
+  main h2 .rail, main h3 .rail { display: block; }
+  .folio { font-size: 1.6rem; margin-bottom: .5rem; }
+  .contents a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .c-d { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ───────────────────────────── print ──────────────────────────────────── */
+@media print {
+  :root { --rail: 5.5rem; --gap: 1rem; --measure: 100%; }
+  body { background: #fff; font-size: 10pt; }
+  .sheet { max-width: none; padding: 0; }
+  .toc, .skip, .colophon a { display: none; }
+  a { color: inherit; text-decoration: none; }
+  main h2 { break-after: avoid; }
+  .panel, .aside, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .panel pre { font-size: 7.6pt; white-space: pre-wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   The blocks below were ASCII in the source. They are research instruments —
+   forms, ladders, codebook entries, process maps — so they are set as such,
+   in the page's own type, never as monospace code.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp {
+  margin: 1.7rem 0 2.2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  break-inside: avoid;
+}
+.cmp__cap {
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 0 0 .7rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* ── decision ladder ─────────────────────────────────────────────────── */
+.ladder { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__rule {
+  display: grid; grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: .9rem; align-items: start;
+  padding: .95rem 0; margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ladder__rule:first-child { border-top: 1px solid var(--hair); }
+.ladder__n {
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+  padding-top: .18rem;
+}
+.ladder__q {
+  font-weight: 600; color: var(--ink-2); margin: 0 0 .25rem;
+  font-size: 1rem; line-height: 1.4; max-width: none;
+}
+.ladder__gloss {
+  margin: 0 0 .5rem; font-style: italic; color: var(--slate);
+  font-size: .92rem; max-width: none;
+}
+.ladder__out { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__out li {
+  position: relative; padding-left: 1.35rem; margin-bottom: .3rem;
+  font-size: .95rem;
+}
+.ladder__out li::before {
+  content: "→"; position: absolute; left: 0; top: 0;
+  color: var(--ochre); font-family: var(--mono); font-size: .85rem;
+}
+
+/* ── research form ───────────────────────────────────────────────────── */
+.cmp--form {
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--ink-2);
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+.cmp--form .cmp__cap { color: var(--ink-2); font-weight: 600; }
+
+.form__meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .4rem 1.6rem;
+  padding-bottom: 1rem; margin-bottom: .4rem;
+  border-bottom: 1px solid var(--hair);
+}
+.form__sec { margin-top: 1.4rem; }
+.form__h {
+  display: flex; align-items: baseline; gap: .65rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  margin: 0 0 .55rem;
+}
+.form__n {
+  color: var(--ochre); font-size: .68rem;
+  flex: 0 0 auto;
+}
+
+.fld { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .34rem; }
+.fld--sub { padding-left: 1.2rem; }
+.fld__l {
+  font-size: .875rem; color: var(--ink); flex: 0 0 auto; max-width: 68%;
+}
+.fld__fill {
+  flex: 1 1 auto; height: 0; align-self: flex-end;
+  border-bottom: 1px dotted #C8C2B4; margin-bottom: .22rem;
+}
+.fld__v {
+  font-size: .875rem; color: var(--ink-2); font-weight: 600;
+  flex: 1 1 auto; min-width: 0;
+}
+.fld--block { display: block; }
+.fld--block .fld__l { display: block; margin-bottom: .05rem; }
+.fld--block .fld__v { display: block; font-weight: 400; color: var(--ink); }
+.form--blank .fld__l { color: var(--slate); }
+
+/* ── codebook entries ────────────────────────────────────────────────── */
+.entry {
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  background: #FFFDF8; padding: 1.05rem 1.2rem; margin-bottom: 1rem;
+}
+.entry:last-child { margin-bottom: 0; }
+.entry__code {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  color: var(--ink-2); letter-spacing: .04em;
+  margin: 0 0 .7rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--hair); max-width: none;
+}
+.entry__dl { margin: 0; }
+.entry__row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .9rem; padding: .3rem 0;
+}
+.entry__row dt {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); padding-top: .2rem;
+}
+.entry__row dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* ── numbered process ────────────────────────────────────────────────── */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; max-width: none; }
+.steps li {
+  counter-increment: s; position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  border-top: 1px solid var(--hair); font-size: .95rem;
+}
+.steps li:last-child { border-bottom: 1px solid var(--hair); }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: .55rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+}
+
+/* ── label / description pairs ───────────────────────────────────────── */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.pair {
+  display: grid; grid-template-columns: 1.6rem 9.5rem minmax(0, 1fr);
+  gap: .9rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--hair);
+}
+.pairs .pair:last-child { border-bottom: 1px solid var(--hair); }
+.pair__n { font-family: var(--mono); font-size: .74rem; color: var(--ochre); }
+.pair__l {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+}
+.pair__d { font-size: .93rem; color: var(--ink); }
+
+/* ── the two-speed branch ────────────────────────────────────────────── */
+.cmp--branch { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.branch__src {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: #F7F5F0; border-radius: 2px;
+  padding: 1.1rem .6rem; text-align: center;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.branch__arms { display: grid; gap: .75rem; }
+.branch__arm {
+  position: relative; background: #FFFDF8;
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  padding: .8rem 1rem;
+}
+.branch__arm::before {
+  content: ""; position: absolute; left: -1.25rem; top: 50%;
+  width: 1.1rem; height: 1px; background: var(--hair);
+}
+.branch__arm h5 {
+  margin: 0 0 .3rem; font-size: .95rem; color: var(--ink-2);
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.branch__arm h5 em {
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); font-style: normal;
+}
+.branch__arm p { margin: 0 0 .2rem; font-size: .88rem; max-width: none; }
+.branch__out { color: var(--ochre); font-style: italic; }
+
+.t--matrix tbody th[scope="row"] { font-family: var(--serif); font-size: .84rem; }
+
+@media (max-width: 860px) {
+  .cmp { margin-left: 0; }
+  .cmp--branch { grid-template-columns: 1fr; }
+  .branch__arm::before { display: none; }
+  .entry__row { grid-template-columns: 1fr; gap: .1rem; }
+  .pair { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .pair__d { grid-column: 2; }
+  .cmp--form { padding: 1.1rem 1rem 1.2rem; }
+  .fld { flex-wrap: wrap; }
+  .fld__l { max-width: 100%; }
+}
+.ph { color: var(--slate); font-style: italic; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html">Qualitative Employee Listening</a></p>
+    <div class="mast-grid">
+      <span class="folio">05</span>
+      <div>
+        <h1>Analysis Protocol &amp; Codebook Standard</h1>
+        <p class="deck">Two-speed pipeline, hybrid coding, agreement, AI guardrails</p>
+      </div>
+    </div>
+    <p class="byline">Eldrin L. Deas, PhD</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents"><p class="toc__h">Contents</p><ol><li><a href="#the-two-speed-pipeline"><span>1</span>The two-speed pipeline</a></li><li><a href="#rapid-layer-the-summary-template"><span>2</span>Rapid layer: the summary template</a></li><li><a href="#depth-layer-hybrid-coding"><span>3</span>Depth layer: hybrid coding</a></li><li><a href="#agreement-a-defensible-and-honest-standard"><span>4</span>Agreement: a defensible and honest standard</a></li><li><a href="#ai-assisted-analysis-guardrails"><span>5</span>AI-assisted analysis: guardrails</a></li><li><a href="#audit-trail"><span>6</span>Audit trail</a></li></ol></nav>
+
+  <main id="main">
+<h2 id="the-two-speed-pipeline"><span class="rail">1</span><span class="ht">The two-speed pipeline</span></h2>
+<p>Corporate qualitative research is caught between a decision cycle measured in days and an analytic tradition measured in months. The resolution is not to pick one. It is to run a <strong>rapid layer</strong> that produces early, honestly-caveated signal during fieldwork, and a <strong>depth layer</strong> that produces the explanatory account — with an explicit rule about what each layer is allowed to claim.</p>
+<div class="cmp cmp--branch">
+  <div class="branch__src"><span>Fieldwork</span></div>
+  <div class="branch__arms">
+    <article class="branch__arm">
+      <h5>Rapid layer <em>concurrent</em></h5>
+      <p>Templated summary per session → domain matrix</p>
+      <p class="branch__out">Interim read, Tier&nbsp;1 claims only</p>
+    </article>
+    <article class="branch__arm">
+      <h5>Depth layer <em>post-fieldwork</em></h5>
+      <p>Full transcripts → hybrid coding → theme development</p>
+      <p class="branch__out">Negative case analysis → explanatory account</p>
+    </article>
+  </div>
+</div>
+<p>Rapid analysis is not a lesser method; it is a bounded one. It is appropriate when the domains of inquiry are specified in advance and data collection is semi-structured, and it produces findings that overlap substantially with traditional thematic analysis on the same data. It is <em>not</em> appropriate when the goal is to discover a construct nobody anticipated, when the data is unstructured, or when the analytic claim depends on latent meaning rather than manifest content. Those go to the depth layer.</p>
+<p><strong>Claim ceiling by layer:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>May claim</th><th>May not claim</th></tr></thead><tbody><tr><td>Rapid</td><td>"Here is what people described and how often it recurred across sessions"</td><td>Mechanism, causality, or that the pattern is exhaustive</td></tr><tr><td>Depth</td><td>"Here is the mechanism, for whom it holds, and where it breaks down"</td><td>Prevalence in the population — that's the survey's job</td></tr></tbody></table></div>
+<h2 id="rapid-layer-the-summary-template"><span class="rail">2</span><span class="ht">Rapid layer: the summary template</span></h2>
+<p>Every session is summarized within 24 hours by the person who ran it, against a fixed template derived from the design brief's sub-questions. The template is what makes distributed rapid analysis defensible — it is the standardization that replaces the transcript.</p>
+<div class="cmp cmp--form form--blank"><p class="cmp__cap">SESSION SUMMARY</p><div class="form__meta"><div class="fld"><span class="fld__l">Session ID</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Date</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Moderator</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Participant profile (non-identifying)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Duration</span><span class="fld__fill" aria-hidden="true"></span></div></div><section class="form__sec"><h4 class="form__h"><span>DOMAIN 1</span></h4><div class="fld"><span class="fld__v"><span class="ph">[from design brief]</span></span></div><div class="fld"><span class="fld__l">What was said (2–4 sentences, participant's framing)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Illustrative quote (verbatim, timestamped)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Notable absence — what I expected here and didn't get</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span>DOMAIN 2</span></h4><div class="fld"><span class="fld__v"><span class="ph">[...]</span> <span class="ph">[same structure]</span></span></div></section><section class="form__sec"><h4 class="form__h"><span>DOMAIN 3</span></h4><div class="fld"><span class="fld__v"><span class="ph">[...]</span> <span class="ph">[same structure]</span></span></div><div class="fld"><span class="fld__l">EMERGENT — anything important that fits no domain</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--block"><span class="fld__l">CONTRADICTS EARLIER SESSIONS</span><span class="fld__v">(Which session, on what point. Mandatory field — "none" is a valid entry but it must be entered deliberately.)</span></div><div class="fld"><span class="fld__l">MODERATOR REFLEXIVITY</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What I may have led</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What I'd ask differently</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Confidence in this session (H/M/L) and why</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">PROTOCOL FLAG</span><span class="fld__v">(any question that consistently isn't working)</span></div></section></div>
+<p>Three fields are unusual and all three earn their place. <strong>Notable absence</strong> captures negative evidence, which is invisible in ordinary summarization and is often the most important thing in the data — the thing nobody mentioned is frequently the finding. <strong>Contradicts earlier sessions</strong> forces disconfirmation into the workflow rather than leaving it to end-stage goodwill. <strong>Confidence</strong> lets weak sessions be down-weighted at synthesis instead of counting equally with strong ones.</p>
+<p><strong>Calibration.</strong> Before any multi-summarizer study, all summarizers independently summarize the same practice session. The summaries are compared against a reference exemplar and discussed until the team converges on the level of detail and inference expected. This step is the difference between rapid analysis and note-taking, and it is skipped constantly.</p>
+<h3 id="matrix-analysis"><span class="ht">Matrix analysis</span></h3>
+<p>Summaries populate a matrix: <strong>rows = sessions, columns = domains</strong>. Read down a column for the range of experience within a domain; read across a row to preserve the individual case; sort rows by stratification variable to see where variance concentrates. Interim reads come from the matrix, never from memory of the sessions.</p>
+<h2 id="depth-layer-hybrid-coding"><span class="rail">3</span><span class="ht">Depth layer: hybrid coding</span></h2>
+<p><strong>Structure.</strong> A deductive frame drawn from the study's theoretical grounding and the design brief, plus a fully open inductive pass. Both run; neither is subordinate. The deductive frame guarantees the study answers the question it was commissioned to answer; the inductive pass guarantees it can find the thing nobody asked about — which is the entire reason to do qualitative work.</p>
+<p><strong>Sequence:</strong></p>
+<ol><li><strong>Immersion.</strong> Read three to five transcripts with no coding at all. Write a one-page analytic memo of first impressions, dated. This is a testable record of your own priors.</li><li><strong>Open coding</strong> on those transcripts, inductive, generous — over-code rather than under-code at this stage.</li><li><strong>Codebook v1.</strong> Merge inductive codes with the deductive frame. Every code gets the full definition structure below.</li><li><strong>Calibration.</strong> Two coders independently code the same two transcripts. Compare. Disagreements are <em>diagnostic</em>, not merely errors — most reveal an ambiguous code definition rather than a careless coder. Revise definitions.</li><li><strong>Apply</strong> to the full corpus.</li><li><strong>Theme development.</strong> Codes are not themes. A theme is a pattern with an argument attached: something that says <em>this happens, for these people, because of this, and here is where it stops.</em></li><li><strong>Negative case analysis</strong> — mandatory, documented. For each theme, deliberately search the corpus for cases that contradict it. Either the theme is revised to accommodate them, or the boundary condition is stated explicitly in the report.</li><li><strong>Audit trail</strong> finalized.</li></ol>
+<h3 id="code-definition-structure"><span class="ht">Code definition structure</span></h3>
+<p>Every code carries five elements. Codes with only a label and a one-line gloss are the root cause of most inter-coder disagreement.</p>
+<div class="cmp cmp--entries"><article class="entry"><p class="entry__code"><span class="ph">[short label]</span></p><dl class="entry__dl"><div class="entry__row"><dt>DEFINITION</dt><dd><span class="ph">[what it is — one sentence, in the affirmative]</span></dd></div><div class="entry__row"><dt>INCLUDE</dt><dd><span class="ph">[what falls inside — 2–3 clarifying conditions]</span></dd></div><div class="entry__row"><dt>EXCLUDE</dt><dd><span class="ph">[what looks like this but isn't, and where it goes instead]</span></dd></div><div class="entry__row"><dt>EXEMPLAR</dt><dd><span class="ph">[verbatim excerpt, session-referenced]</span></dd></div><div class="entry__row"><dt>BOUNDARY CASE</dt><dd><span class="ph">[a genuinely hard one, with the adjudication and reasoning]</span></dd></div></dl></article></div>
+<h3 id="codebook-excerpt-feedback-and-candor"><span class="ht">Codebook excerpt: feedback and candor</span></h3>
+<div class="cmp cmp--entries"><article class="entry"><p class="entry__code">FEEDBACK-UNACTIONABLE</p><dl class="entry__dl"><div class="entry__row"><dt>DEFINITION</dt><dd>Participant describes receiving feedback that they understood but could not translate into a changed behavior.</dd></div><div class="entry__row"><dt>INCLUDE</dt><dd>Feedback about traits or dispositions rather than actions; feedback lacking a comparison standard; feedback the participant agreed with but could not operationalize.</dd></div><div class="entry__row"><dt>EXCLUDE</dt><dd>Feedback the participant did not understand (→ FEEDBACK-UNCLEAR); feedback they disagreed with (→ FEEDBACK-CONTESTED); feedback they chose not to act on (→ FEEDBACK-DECLINED).</dd></div><div class="entry__row"><dt>EXEMPLAR</dt><dd>"He said I needed more executive presence. I said okay. I still don't know what I was supposed to do on Monday." <span class="ph">[S-07]</span></dd></div><div class="entry__row"><dt>BOUNDARY CASE</dt><dd>S-14 describes feedback as "vague" but then recounts three specific behaviors they changed. Coded FEEDBACK-ACTIONABLE despite the participant's own characterization — the behavioral consequence is the criterion, not the participant's label. <span class="ph">[Adjudicated with second coder, 14 Feb. Rule added to definition.]</span></dd></div></dl></article><article class="entry"><p class="entry__code">SILENCE-CALCULATED</p><dl class="entry__dl"><div class="entry__row"><dt>DEFINITION</dt><dd>Participant describes a specific instance of deciding not to voice something they believed to be true.</dd></div><div class="entry__row"><dt>INCLUDE</dt><dd>Explicit cost-benefit reasoning; deferral to a more-senior or better-positioned person; assessment that the audience wouldn't act.</dd></div><div class="entry__row"><dt>EXCLUDE</dt><dd>Not having formed a view yet; forgetting; being unaware of a forum in which to raise it (→ SILENCE-STRUCTURAL).</dd></div><div class="entry__row"><dt>EXEMPLAR</dt><dd>"I'd have said it if I thought anything would happen. I priced it out and it wasn't worth the week I'd spend on it." <span class="ph">[S-03]</span></dd></div><div class="entry__row"><dt>BOUNDARY CASE</dt><dd>S-11's silence is attributed to time pressure rather than risk. Double-coded SILENCE-CALCULATED + LOAD, with a memo noting the two may be a single mechanism. Flagged for theme development.</dd></div></dl></article></div>
+<h2 id="agreement-a-defensible-and-honest-standard"><span class="rail">4</span><span class="ht">Agreement: a defensible and honest standard</span></h2>
+<p>Inter-coder reliability statistics are widely misapplied in qualitative work. A kappa reported on a study where the codebook was co-developed by both coders measures very little. Position taken here:</p>
+<p><strong>Use agreement diagnostically, and report it only where it means something.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Coding type</th><th>Standard</th></tr></thead><tbody><tr><td><strong>Manifest/descriptive codes</strong> (presence of a topic, incident type)</td><td>Double-code 20% of the corpus. Report percent agreement and a chance-corrected statistic (Cohen's κ, or Gwet's AC1 where prevalence is skewed — κ behaves badly with rare codes). Adjudicate all disagreements.</td></tr><tr><td><strong>Latent/interpretive codes</strong> (meaning, motive, mechanism)</td><td>Do not report a reliability coefficient. Use <strong>consensus coding</strong>: two analysts code independently, meet, and resolve every disagreement by argument from the data. Log the substantive disagreements and their resolutions. This log is stronger evidence of rigor than a number would be.</td></tr><tr><td><strong>Solo-researcher studies</strong> (Tier 1, or a small team)</td><td>Reliability is not available. Substitute <strong>peer debriefing</strong> — a colleague who has not coded reads the themes against a sample of raw data and specifically attempts to break them. Document the challenge and the response.</td></tr></tbody></table></div>
+<p>State plainly in every report which of these applied. A report that quotes κ = 0.81 on interpretive codes is telling you the author doesn't know what the statistic measures.</p>
+<h2 id="ai-assisted-analysis-guardrails"><span class="rail">5</span><span class="ht">AI-assisted analysis: guardrails</span></h2>
+<p>LLMs are genuinely useful in this workflow and genuinely unreliable in specific, documented ways. The evidence is consistent: models reach fair-to-substantial agreement with human coders on <strong>deductive</strong> tasks — applying an expert-built codebook to new text — with reported agreement varying widely across studies and code types. On <strong>inductive</strong> work, performance drops sharply; in one comparison, a minority of model-generated codes matched human-generated ones and a substantial share were judged unreasonable. Models also perform near-randomly on context-dependent codes while looking confident throughout, and they introduce patterned biases that threaten validity precisely because those biases are systematic rather than noisy.</p>
+<p>That evidence supports a clear division of labor.</p>
+<p><strong>Permitted:</strong></p>
+<ul><li>First-pass deductive coding against a <strong>human-authored</strong> codebook, with model-generated rationale required for every code assignment (the rationale is the audit surface — it is what lets you catch over-application)</li><li>Human verification of a stratified sample of every automated code — minimum 20%, and 100% for any code that carries a headline finding</li><li>Retrieval: "find every instance where a participant mentions X" across a large corpus</li><li>Summarization <em>drafts</em> against the fixed session template, edited by the person who ran the session</li><li>Sensitivity checking: does this theme survive if the model is asked to argue against it?</li><li>Translation support, with human review by a fluent speaker</li></ul>
+<p><strong>Prohibited:</strong></p>
+<ul><li>Autonomous inductive theme generation presented as findings</li><li>Any code definition authored by a model without human revision</li><li>Analysis of raw data containing identifiers, or any processing outside approved data boundaries — the jurisdictional rules in Artifact 08 apply to model processing exactly as they apply to any other processor</li><li>Automated coding of latent constructs — psychological safety, trust, intent — without full human review</li><li>Quote selection for a report</li><li>Any pipeline where the model's output is not attributable to a human who read the underlying data</li></ul>
+<p><strong>Disclosure.</strong> Every report states where automated assistance was used, on what, and what proportion was human-verified. If a reader cannot tell which parts of a finding a human actually read, the finding is not defensible.</p>
+<p><strong>The standing risk.</strong> The failure mode isn't a wrong code; it's a <em>plausible</em> one. Models produce fluent, confident, well-formed themes that are subtly not what the data says, and they produce them faster than a human can check. Every guardrail above exists to keep a human's judgment attached to the raw material.</p>
+<h2 id="audit-trail"><span class="rail">6</span><span class="ht">Audit trail</span></h2>
+<p>Retained for every Tier 2 and Tier 3 study, and available on request:</p>
+<ol><li>Locked design brief and all logged amendments</li><li>Protocol, all versions, with change reasons</li><li>Session summaries and the domain matrix</li><li>Codebook, all versions, with revision log</li><li>Agreement/consensus records and disagreement resolutions</li><li>Analytic memos, dated — including the pre-analysis immersion memo</li><li>Negative case analysis for each theme</li><li>Any automated-assistance log</li><li>De-identification and re-identification review record</li></ol>
+<p>The trail is what makes the finding auditable by someone who wasn't there. It is also, practically, what lets a study be picked up by a different researcher eighteen months later and synthesized rather than repeated (Artifact 07).</p>
+  </main>
+
+  <footer class="colophon">
+    <p><a href="index.html">← All documents</a></p>
+    <p>Eldrin L. Deas, PhD</p>
+  </footer>
+</div>
+</body>
+</html>

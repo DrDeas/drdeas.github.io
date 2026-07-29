@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 — Study Design Brief</title>
+<meta name="author" content="Eldrin L. Deas, PhD">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   EDIT HERE FIRST — everything below is derived from these values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Palette — archival: blue-black ink, aged ochre, near-white paper */
+  --paper:      #FCFBF8;
+  --paper-2:    #F4F2EC;   /* panel tint */
+  --ink:        #191D26;   /* body text */
+  --ink-2:      #24304A;   /* structural blue-black: headings, table heads */
+  --ochre:      #9C6B1F;   /* the one accent: rails, markers, links */
+  --ochre-soft: #EFE3CB;
+  --slate:      #6B7280;   /* rail text, captions, secondary */
+  --hair:       #DEDACF;   /* hairlines */
+
+  /* Type */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style",
+           "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono",
+           "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --base:   1.0625rem;     /* body size */
+  --lh:     1.62;          /* body leading */
+  --measure: 34rem;        /* text column width — the readability constraint */
+  --rail:   7.5rem;        /* margin rail width */
+  --gap:    2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--base);
+  line-height: var(--lh);
+  /* never break a word mid-syllable — the fix for hyphen-split table labels */
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--ink-2); color: #fff; padding: .6rem 1rem;
+}
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.sheet {
+  max-width: calc(var(--rail) + var(--gap) + var(--measure) + 10rem);
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+
+a { color: var(--ochre); text-underline-offset: .18em; text-decoration-thickness: .06em; }
+a:hover { color: var(--ink-2); }
+
+/* ───────────────────────────── masthead ───────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--slate); margin: 0 0 2.25rem;
+}
+.eyebrow a { color: inherit; text-decoration: none; }
+.eyebrow a:hover { color: var(--ochre); }
+
+.masthead { margin-bottom: 3.5rem; }
+
+.mast-grid {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.folio {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 400; line-height: .9;
+  color: var(--ochre);
+  letter-spacing: -.02em;
+  display: block;
+  padding-top: .35rem;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.7rem);
+  line-height: 1.12; font-weight: 600; letter-spacing: -.012em;
+  color: var(--ink-2);
+  margin: 0 0 .7rem;
+  max-width: 22ch;
+}
+
+.deck {
+  font-size: 1.05rem; font-style: italic; color: var(--slate);
+  margin: 0; max-width: var(--measure);
+}
+
+.byline {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 2.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* ───────────────────────────── contents ───────────────────────────────── */
+.toc {
+  margin: 0 0 3.5rem;
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.toc__h {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--slate); margin: 0 0 .7rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.toc li { margin: 0; border-top: 1px solid var(--hair); }
+.toc li:last-child { border-bottom: 1px solid var(--hair); }
+.toc a {
+  display: flex; gap: .9rem; align-items: baseline;
+  padding: .5rem 0; text-decoration: none; color: var(--ink);
+  font-size: .95rem;
+}
+.toc a span {
+  font-family: var(--mono); font-size: .72rem; color: var(--ochre);
+  flex: 0 0 2.6rem;
+}
+.toc a:hover { color: var(--ochre); }
+
+/* ───────────────────────────── headings ───────────────────────────────── */
+main h2, main h3, main h4 {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: baseline;
+  break-after: avoid; page-break-after: avoid;
+}
+
+main h2 {
+  font-size: 1.45rem; font-weight: 600; letter-spacing: -.008em;
+  line-height: 1.25; color: var(--ink-2);
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink-2);
+}
+main h2:first-child { margin-top: 0; }
+
+main h3 {
+  font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+  color: var(--ink-2);
+  margin: 2.3rem 0 .6rem;
+}
+
+main h4 {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 1.9rem 0 .5rem;
+}
+
+/* the margin rail: section numbers and timecodes, set like margin codes */
+.rail {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 400; letter-spacing: .04em;
+  color: var(--ochre);
+  text-align: right;
+  white-space: nowrap;
+  padding-top: .18em;
+}
+main h2 .rail { font-size: .95rem; }
+.ht { min-width: 0; }
+
+/* ───────────────────────────── body text ──────────────────────────────── */
+main p, main ul, main ol, main hr {
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gap));
+}
+main p { margin-top: 0; margin-bottom: 1.05rem; }
+
+main ul, main ol { padding-left: 1.15rem; margin-bottom: 1.25rem; }
+main li { margin-bottom: .42rem; }
+main li > ul, main li > ol { margin-top: .42rem; margin-bottom: .2rem; margin-left: 0; }
+
+main li.check { list-style: none; margin-left: -1.15rem; display: flex; gap: .6rem; }
+.box { font-family: var(--mono); color: var(--ochre); flex: 0 0 auto; }
+
+strong { font-weight: 700; color: var(--ink-2); }
+
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); padding: .1em .35em; border-radius: 2px;
+  color: #6E4A12;
+}
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2.6rem 0 2.6rem calc(var(--rail) + var(--gap)); }
+
+/* ───────────────────────────── asides ─────────────────────────────────── */
+.aside {
+  margin: 1.5rem 0 1.5rem calc(var(--rail) + var(--gap));
+  max-width: var(--measure);
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ochre);
+  break-inside: avoid;
+}
+.aside > p:last-child, .aside > ul:last-child, .aside > ol:last-child { margin-bottom: 0; }
+.aside p, .aside ul, .aside ol { margin-left: 0; max-width: none; }
+.aside ul, .aside ol { padding-left: 1.1rem; }
+.aside p { font-size: .97rem; }
+
+.aside--note { background: transparent; border-left-color: var(--hair); padding-top: .3rem; padding-bottom: .3rem; }
+.aside--note p { color: var(--slate); font-style: italic; }
+.aside__tag {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+  margin-bottom: .35rem;
+}
+
+/* ─────────────────── panels: forms and flow diagrams ──────────────────── */
+/* These are fill-in templates and process maps, not source code — so they
+   read as light paper forms, never inverted slabs. */
+.panel {
+  margin: 1.6rem 0 1.9rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.panel figcaption {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  padding: .55rem .95rem .45rem;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hair);
+}
+.panel pre {
+  margin: 0; padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: .765rem; line-height: 1.55;
+  color: #2C3242;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.panel--flow pre { color: var(--ink-2); }
+
+/* ───────────────────────────── tables ─────────────────────────────────── */
+.table-wrap {
+  margin: 1.5rem 0 2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 9rem);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .845rem;
+  line-height: 1.45;
+}
+thead th {
+  background: var(--ink-2); color: #F7F5F0;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  text-align: left; vertical-align: bottom;
+  padding: .6rem .75rem;
+  /* header labels must never split mid-word */
+  white-space: nowrap;
+}
+tbody td, tbody th {
+  padding: .62rem .75rem;
+  vertical-align: top;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-weight: 400;
+}
+tbody th[scope="row"] {
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-2); font-weight: 500;
+  line-height: 1.35;
+}
+/* first columns are labels — give them room so words stay whole */
+tbody td:first-child, tbody th:first-child, thead th:first-child { min-width: 7.75rem; }
+.t--stub tbody th[scope="row"],
+.t--stub thead th.stub { min-width: 9.5rem; }
+tbody tr:nth-child(even) { background: #F8F6F1; }
+table strong { color: var(--ink-2); }
+
+/* ───────────────────────────── colophon ───────────────────────────────── */
+.colophon {
+  margin-top: 4.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--hair);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--slate);
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.colophon p { margin: 0; }
+
+/* ───────────────────────────── index page ─────────────────────────────── */
+.masthead--index { margin-bottom: 3rem; }
+.index-title {
+  font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.04;
+  font-weight: 600; letter-spacing: -.02em; color: var(--ink-2);
+  margin: 0 0 1.2rem; max-width: none;
+}
+.contents { list-style: none; margin: 0; padding: 0; max-width: none; }
+.contents li { border-top: 1px solid var(--hair); }
+.contents li:last-child { border-bottom: 1px solid var(--hair); }
+.contents a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: baseline;
+  padding: 1.05rem .25rem; text-decoration: none; color: var(--ink);
+  transition: background .12s ease;
+}
+.contents a:hover { background: var(--paper-2); }
+.contents .folio { font-size: 1.05rem; padding: 0; }
+.c-t { font-weight: 600; color: var(--ink-2); }
+.c-d { font-size: .92rem; color: var(--slate); font-style: italic; }
+
+/* ───────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 860px) {
+  :root { --rail: 0rem; --gap: 0rem; --measure: 100%; }
+  .sheet { padding: 2.25rem 1.25rem 3rem; }
+  main h2, main h3, main h4, .mast-grid { display: block; }
+  main p, main ul, main ol, main hr, .aside, .panel, .table-wrap, .toc, .colophon {
+    margin-left: 0; padding-left: 0;
+  }
+  .aside { padding-left: 1.1rem; }
+  /* dense reference tables scroll rather than compress — squeezing them is
+     what splits words mid-syllable */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 32rem; }
+  .table-wrap::after {
+    content: "Scroll for full table →";
+    display: block; font-family: var(--mono); font-size: .6rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--slate); padding: .4rem 0 .1rem;
+  }
+  .panel pre { padding-left: .9rem; }
+  .toc { padding-left: 0; }
+  .colophon { padding-left: 0; }
+  .rail {
+    display: inline-block; text-align: left; margin-bottom: .25rem;
+    padding-top: 0;
+  }
+  main h2 .rail, main h3 .rail { display: block; }
+  .folio { font-size: 1.6rem; margin-bottom: .5rem; }
+  .contents a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .c-d { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ───────────────────────────── print ──────────────────────────────────── */
+@media print {
+  :root { --rail: 5.5rem; --gap: 1rem; --measure: 100%; }
+  body { background: #fff; font-size: 10pt; }
+  .sheet { max-width: none; padding: 0; }
+  .toc, .skip, .colophon a { display: none; }
+  a { color: inherit; text-decoration: none; }
+  main h2 { break-after: avoid; }
+  .panel, .aside, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .panel pre { font-size: 7.6pt; white-space: pre-wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   The blocks below were ASCII in the source. They are research instruments —
+   forms, ladders, codebook entries, process maps — so they are set as such,
+   in the page's own type, never as monospace code.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp {
+  margin: 1.7rem 0 2.2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  break-inside: avoid;
+}
+.cmp__cap {
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 0 0 .7rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* ── decision ladder ─────────────────────────────────────────────────── */
+.ladder { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__rule {
+  display: grid; grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: .9rem; align-items: start;
+  padding: .95rem 0; margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ladder__rule:first-child { border-top: 1px solid var(--hair); }
+.ladder__n {
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+  padding-top: .18rem;
+}
+.ladder__q {
+  font-weight: 600; color: var(--ink-2); margin: 0 0 .25rem;
+  font-size: 1rem; line-height: 1.4; max-width: none;
+}
+.ladder__gloss {
+  margin: 0 0 .5rem; font-style: italic; color: var(--slate);
+  font-size: .92rem; max-width: none;
+}
+.ladder__out { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__out li {
+  position: relative; padding-left: 1.35rem; margin-bottom: .3rem;
+  font-size: .95rem;
+}
+.ladder__out li::before {
+  content: "→"; position: absolute; left: 0; top: 0;
+  color: var(--ochre); font-family: var(--mono); font-size: .85rem;
+}
+
+/* ── research form ───────────────────────────────────────────────────── */
+.cmp--form {
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--ink-2);
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+.cmp--form .cmp__cap { color: var(--ink-2); font-weight: 600; }
+
+.form__meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .4rem 1.6rem;
+  padding-bottom: 1rem; margin-bottom: .4rem;
+  border-bottom: 1px solid var(--hair);
+}
+.form__sec { margin-top: 1.4rem; }
+.form__h {
+  display: flex; align-items: baseline; gap: .65rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  margin: 0 0 .55rem;
+}
+.form__n {
+  color: var(--ochre); font-size: .68rem;
+  flex: 0 0 auto;
+}
+
+.fld { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .34rem; }
+.fld--sub { padding-left: 1.2rem; }
+.fld__l {
+  font-size: .875rem; color: var(--ink); flex: 0 0 auto; max-width: 68%;
+}
+.fld__fill {
+  flex: 1 1 auto; height: 0; align-self: flex-end;
+  border-bottom: 1px dotted #C8C2B4; margin-bottom: .22rem;
+}
+.fld__v {
+  font-size: .875rem; color: var(--ink-2); font-weight: 600;
+  flex: 1 1 auto; min-width: 0;
+}
+.fld--block { display: block; }
+.fld--block .fld__l { display: block; margin-bottom: .05rem; }
+.fld--block .fld__v { display: block; font-weight: 400; color: var(--ink); }
+.form--blank .fld__l { color: var(--slate); }
+
+/* ── codebook entries ────────────────────────────────────────────────── */
+.entry {
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  background: #FFFDF8; padding: 1.05rem 1.2rem; margin-bottom: 1rem;
+}
+.entry:last-child { margin-bottom: 0; }
+.entry__code {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  color: var(--ink-2); letter-spacing: .04em;
+  margin: 0 0 .7rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--hair); max-width: none;
+}
+.entry__dl { margin: 0; }
+.entry__row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .9rem; padding: .3rem 0;
+}
+.entry__row dt {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); padding-top: .2rem;
+}
+.entry__row dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* ── numbered process ────────────────────────────────────────────────── */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; max-width: none; }
+.steps li {
+  counter-increment: s; position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  border-top: 1px solid var(--hair); font-size: .95rem;
+}
+.steps li:last-child { border-bottom: 1px solid var(--hair); }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: .55rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+}
+
+/* ── label / description pairs ───────────────────────────────────────── */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.pair {
+  display: grid; grid-template-columns: 1.6rem 9.5rem minmax(0, 1fr);
+  gap: .9rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--hair);
+}
+.pairs .pair:last-child { border-bottom: 1px solid var(--hair); }
+.pair__n { font-family: var(--mono); font-size: .74rem; color: var(--ochre); }
+.pair__l {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+}
+.pair__d { font-size: .93rem; color: var(--ink); }
+
+/* ── the two-speed branch ────────────────────────────────────────────── */
+.cmp--branch { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.branch__src {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: #F7F5F0; border-radius: 2px;
+  padding: 1.1rem .6rem; text-align: center;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.branch__arms { display: grid; gap: .75rem; }
+.branch__arm {
+  position: relative; background: #FFFDF8;
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  padding: .8rem 1rem;
+}
+.branch__arm::before {
+  content: ""; position: absolute; left: -1.25rem; top: 50%;
+  width: 1.1rem; height: 1px; background: var(--hair);
+}
+.branch__arm h5 {
+  margin: 0 0 .3rem; font-size: .95rem; color: var(--ink-2);
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.branch__arm h5 em {
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); font-style: normal;
+}
+.branch__arm p { margin: 0 0 .2rem; font-size: .88rem; max-width: none; }
+.branch__out { color: var(--ochre); font-style: italic; }
+
+.t--matrix tbody th[scope="row"] { font-family: var(--serif); font-size: .84rem; }
+
+@media (max-width: 860px) {
+  .cmp { margin-left: 0; }
+  .cmp--branch { grid-template-columns: 1fr; }
+  .branch__arm::before { display: none; }
+  .entry__row { grid-template-columns: 1fr; gap: .1rem; }
+  .pair { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .pair__d { grid-column: 2; }
+  .cmp--form { padding: 1.1rem 1rem 1.2rem; }
+  .fld { flex-wrap: wrap; }
+  .fld__l { max-width: 100%; }
+}
+.ph { color: var(--slate); font-style: italic; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html">Qualitative Employee Listening</a></p>
+    <div class="mast-grid">
+      <span class="folio">02</span>
+      <div>
+        <h1>Study Design Brief</h1>
+        <p class="deck">A one-page qualitative pre-registration, with worked example</p>
+      </div>
+    </div>
+    <p class="byline">Eldrin L. Deas, PhD</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents"><p class="toc__h">Contents</p><ol><li><a href="#why-pre-register-qualitative-work">Why pre-register qualitative work</a></li><li><a href="#template">Template</a></li><li><a href="#worked-example">Worked example</a></li><li><a href="#notes-on-using-the-brief">Notes on using the brief</a></li></ol></nav>
+
+  <main id="main">
+<h2 id="why-pre-register-qualitative-work"><span class="ht">Why pre-register qualitative work</span></h2>
+<p>Qualitative research is often accused of being unfalsifiable — that a skilled researcher can find any theme they set out to find. The honest response is not to deny it but to make the commitments visible in advance. Pre-registration in qualitative work does not mean freezing the analysis (emergence is the point); it means declaring the aim, the sampling logic, the disconfirmation criteria, and the decision the study serves, <em>before</em> the data can influence any of them.</p>
+<p>It also does something more practical: it forces the stakeholder conversation that would otherwise happen at the readout, when it's too late.</p>
+<h2 id="template"><span class="ht">Template</span></h2>
+<div class="cmp cmp--form form--blank"><p class="cmp__cap">STUDY DESIGN BRIEF</p><div class="form__meta"><div class="fld"><span class="fld__l">Study ID</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Tier</span><span class="fld__v">1 / 2 / 3</span></div><div class="fld"><span class="fld__l">Researcher</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Date locked</span><span class="fld__fill" aria-hidden="true"></span></div></div><section class="form__sec"><h4 class="form__h"><span class="form__n">1</span><span>DECISION</span></h4><div class="fld"><span class="fld__l">The decision this informs</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Decision-maker</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Decision date</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What happens if we learn nothing</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">2</span><span>QUESTION</span></h4><div class="fld"><span class="fld__l">Primary research question (one sentence, ends in a question mark)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Sub-questions (max 3)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Explicitly out of scope</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">3</span><span>PRIOR EVIDENCE</span></h4><div class="fld"><span class="fld__l">What the survey program already shows</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What prior qualitative work already shows (see synthesis check)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">The gap this study fills</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">4</span><span>STAKEHOLDER PRIOR</span></h4><div class="fld"><span class="fld__l">What the requester currently believes</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What would change their mind (their words)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Confirmation risk (where I am most likely to find what they want)</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">5</span><span>DESIGN</span></h4><div class="fld"><span class="fld__l">Method(s)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Rationale for method fit</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Data sources</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Timeline</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">6</span><span>SAMPLING</span></h4><div class="fld"><span class="fld__l">Population and boundary</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Stratification dimensions and why each matters</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Target n and INFORMATION POWER reasoning</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--sub"><span class="fld__l">Aim (narrow/broad)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--sub"><span class="fld__l">Sample specificity (high/low)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--sub"><span class="fld__l">Theory (established/absent)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--sub"><span class="fld__l">Expected dialogue quality</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--sub"><span class="fld__l">Analysis strategy (case-based/cross-case)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Who is deliberately NOT in the sample, and what that costs us</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Recruitment method and its selection bias</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">7</span><span>DISCONFIRMATION</span></h4><div class="fld"><span class="fld__l">What I expect to find</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What I would have to hear to conclude the opposite</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What pattern would make this study inconclusive</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Pre-committed</span><span class="fld__v">I will report the above outcomes if they occur.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">8</span><span>PARTICIPANT PROTECTION</span></h4><div class="fld"><span class="fld__l">Jurisdictions involved</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Works council / local consultation required? (Y/N — who confirms)</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Lawful basis and notice approach</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Anonymity threshold for reporting</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Recording and retention plan</span><span class="fld__v">Escalation triggers reviewed with participants? (Y/N)</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">9</span><span>ANALYSIS PLAN</span></h4><div class="fld"><span class="fld__l">Approach</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Coding</span><span class="fld__v">deductive frame / inductive / hybrid:</span></div><div class="fld"><span class="fld__l">Agreement procedure</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Negative case procedure</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Integration with quant (if any)</span><span class="fld__fill" aria-hidden="true"></span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">10</span><span>OUTPUT</span></h4><div class="fld"><span class="fld__l">Deliverable and length</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Who reads it</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">What the population being studied receives, and when</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld"><span class="fld__l">Success test (one sentence)</span><span class="fld__fill" aria-hidden="true"></span></div></section></div>
+<h2 id="worked-example"><span class="ht">Worked example</span></h2>
+<div class="cmp cmp--form form--filled"><p class="cmp__cap">STUDY DESIGN BRIEF</p><div class="form__meta"><div class="fld"><span class="fld__l">Study ID</span><span class="fld__v">EL-QR-2601</span></div><div class="fld"><span class="fld__l">Tier</span><span class="fld__v">2</span></div><div class="fld"><span class="fld__l">Researcher</span><span class="fld__v">E. Deas</span></div><div class="fld"><span class="fld__l">Date locked</span><span class="fld__v">12 Jan</span></div></div><section class="form__sec"><h4 class="form__h"><span class="form__n">1</span><span>DECISION</span></h4><div class="fld fld--block"><span class="fld__l">The decision this informs</span><span class="fld__v">Whether to redesign the manager-enablement curriculum for candid feedback conversations, or to leave the curriculum alone and address the issue through a different lever.</span></div><div class="fld"><span class="fld__l">Decision-maker</span><span class="fld__v">VP, Talent Management</span></div><div class="fld"><span class="fld__l">Decision date</span><span class="fld__v">20 Feb</span></div><div class="fld fld--block"><span class="fld__l">If we learn nothing</span><span class="fld__v">The curriculum refresh proceeds as scoped, on the assumption that the driver is manager skill.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">2</span><span>QUESTION</span></h4><div class="fld fld--block"><span class="fld__l">Primary</span><span class="fld__v">How do managers and their reports each make sense of, prepare for, and experience candid feedback conversations — and where do those two sense-makings diverge?</span></div><div class="fld"><span class="fld__l">Sub-questions</span><span class="fld__fill" aria-hidden="true"></span></div><div class="fld fld--sub"><span class="fld__v">What do managers believe they are being asked to do?</span></div><div class="fld fld--sub"><span class="fld__v">What signals do reports read as meaningful vs. ritual?</span></div><div class="fld fld--sub fld--block"><span class="fld__v">Where does the divergence concentrate — tenure, region, function?</span></div><div class="fld fld--block"><span class="fld__l">Out of scope</span><span class="fld__v">Compensation conversations. Performance exits. Any individual manager's effectiveness.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">3</span><span>PRIOR EVIDENCE</span></h4><div class="fld fld--block"><span class="fld__l">Survey</span><span class="fld__v">Item "I receive feedback that helps me improve" sits 11 points below the item "My manager is direct with me" — a persistent gap across four cycles, widest in two regions.</span></div><div class="fld fld--block"><span class="fld__l">Prior qual</span><span class="fld__v">One 2024 study on onboarding touched feedback but did not sample managers.</span></div><div class="fld fld--block"><span class="fld__l">Gap</span><span class="fld__v">We have measured the gap for two years and never asked either side what they think is happening.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">4</span><span>STAKEHOLDER PRIOR</span></h4><div class="fld"><span class="fld__l">Requester believes</span><span class="fld__v">Managers lack skill and avoid hard conversations.</span></div><div class="fld fld--block"><span class="fld__l">Would change their mind</span><span class="fld__v">"If managers are actually having the conversations and reports aren't experiencing them as useful, then it's not a skill gap and training won't fix it."</span></div><div class="fld fld--block"><span class="fld__l">Confirmation risk</span><span class="fld__v">I will hear avoidance stories easily — they're memorable and socially safe to tell. I must deliberately sample and probe for conversations that DID happen and still didn't land.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">5</span><span>DESIGN</span></h4><div class="fld fld--block"><span class="fld__l">Method</span><span class="fld__v">Dyadic-adjacent design — 12 manager interviews and 16 report interviews, drawn from overlapping but not matched populations (matched pairs would compromise confidentiality). Plus content analysis of 200 de-identified open-text survey comments on the feedback items.</span></div><div class="fld fld--block"><span class="fld__l">Rationale</span><span class="fld__v">The question is about divergent meaning-making across a status boundary. Groups are wrong here — reports will not discuss manager feedback candidly in a group, and mixing levels is disqualifying.</span></div><div class="fld"><span class="fld__l">Timeline</span><span class="fld__v">3.5 weeks; readout 5 days before decision date.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">6</span><span>SAMPLING</span></h4><div class="fld"><span class="fld__l">Population</span><span class="fld__v">Full-time corporate employees, 6+ months tenure.</span></div><div class="fld fld--block"><span class="fld__l">Stratification</span><span class="fld__v">(a) region — two high-gap, two low-gap; (b) manager tenure — under 18 months vs. over; (c) function type.</span></div><div class="fld fld--block"><span class="fld__l">Target n</span><span class="fld__v">28. Information power reasoning: aim is moderately narrow; sample specificity is high (a defined role experience); established theory exists (feedback-seeking and sensemaking literature) which lowers n; dialogue quality expected to be high given topic salience; analysis is cross-case, which raises n. Lands at 28, with 6 held in reserve for theoretical follow-up on whatever divergence emerges.</span></div><div class="fld fld--block"><span class="fld__l">NOT in sample</span><span class="fld__v">Contingent workers and production crew. Cost: findings do not transfer to those populations and the report will say so.</span></div><div class="fld fld--block"><span class="fld__l">Recruitment</span><span class="fld__v">Stratified random invitation, opt-in. Bias: over-represents people with strong feelings in either direction. Mitigated by deliberately recruiting six participants who rated the relevant survey items in the middle range.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">7</span><span>DISCONFIRMATION</span></h4><div class="fld fld--block"><span class="fld__l">Expect</span><span class="fld__v">Managers are having the conversations but framing them around standards rather than around what the report should do differently.</span></div><div class="fld fld--block"><span class="fld__l">Would conclude the opposite if</span><span class="fld__v">Managers describe avoiding or deferring the conversations, and reports describe an absence of feedback rather than unusable feedback.</span></div><div class="fld fld--block"><span class="fld__l">Inconclusive if</span><span class="fld__v">Divergence is idiosyncratic — no pattern by tenure, region, or function, and cases don't cluster. Pre-committed to reporting all three.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">8</span><span>PARTICIPANT PROTECTION</span></h4><div class="fld fld--block"><span class="fld__l">Jurisdictions</span><span class="fld__v">US, NL, JP, BR. NL requires works-council notification — Legal/Privacy confirms before invitations go out.</span></div><div class="fld fld--block"><span class="fld__l">Lawful basis</span><span class="fld__v">legitimate interest with documented balancing test; participation genuinely voluntary and declining is unrecorded.</span></div><div class="fld fld--block"><span class="fld__l">Anonymity threshold</span><span class="fld__v">no finding reported for any cell under n=5; no quote attributed to any combination of attributes identifying fewer than 5 people.</span></div><div class="fld fld--block"><span class="fld__l">Recording</span><span class="fld__v">recorded with permission, transcript de-identified within 5 days, audio destroyed at 30 days.</span></div><div class="fld"><span class="fld__l">Escalation triggers reviewed at consent</span><span class="fld__v">yes (see Artifact 08).</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">9</span><span>ANALYSIS PLAN</span></h4><div class="fld fld--block"><span class="fld__l">Hybrid</span><span class="fld__v">deductive frame from the sensemaking/feedback-seeking literature, open inductive pass on top. RQA summaries during fieldwork for early signal; full coding after.</span></div><div class="fld fld--block"><span class="fld__l">Agreement</span><span class="fld__v">20% of transcripts double-coded; disagreements adjudicated and the codebook amended, with amendments logged.</span></div><div class="fld fld--block"><span class="fld__l">Negative cases</span><span class="fld__v">every emerging theme gets an explicit search for the cases that contradict it, documented in the audit trail.</span></div><div class="fld"><span class="fld__l">Integration</span><span class="fld__v">joint display against the four-cycle survey trend.</span></div></section><section class="form__sec"><h4 class="form__h"><span class="form__n">10</span><span>OUTPUT</span></h4><div class="fld"><span class="fld__v">1-page memo + 3-page appendix + one joint display.</span></div><div class="fld fld--block"><span class="fld__l">Readers</span><span class="fld__v">VP Talent Management, Employee Listening leads, HRBPs in the four sampled regions.</span></div><div class="fld fld--block"><span class="fld__l">Participants receive</span><span class="fld__v">a plain-language summary of what we heard and what is being decided, within 30 days of the decision.</span></div><div class="fld fld--block"><span class="fld__l">Success test</span><span class="fld__v">The VP can state, in one sentence and without the deck, whether this is a skill problem or a design problem — and why.</span></div></section></div>
+<h2 id="notes-on-using-the-brief"><span class="ht">Notes on using the brief</span></h2>
+<ul><li><strong>Section 4 is the one people skip and the one that matters most.</strong> Writing down the requester's prior, in their words, converts a political conversation into an empirical one. When the finding contradicts them, the brief is the receipt showing they told you in advance what would change their mind.</li><li><strong>Section 7 must be written before any data collection</strong>, including informal scoping conversations. Once you've heard three stories, you can no longer honestly state what you expected.</li><li><strong>Amendments are fine; silent amendments are not.</strong> If the design changes mid-study — a population becomes unavailable, an emergent finding demands theoretical sampling — log it with the date and reason. That log is part of the audit trail and strengthens the finding rather than weakening it.</li></ul>
+  </main>
+
+  <footer class="colophon">
+    <p><a href="index.html">← All documents</a></p>
+    <p>Eldrin L. Deas, PhD</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 — Qualitative Operating Model</title>
+<meta name="author" content="Eldrin L. Deas, PhD">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   EDIT HERE FIRST — everything below is derived from these values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Palette — archival: blue-black ink, aged ochre, near-white paper */
+  --paper:      #FCFBF8;
+  --paper-2:    #F4F2EC;   /* panel tint */
+  --ink:        #191D26;   /* body text */
+  --ink-2:      #24304A;   /* structural blue-black: headings, table heads */
+  --ochre:      #9C6B1F;   /* the one accent: rails, markers, links */
+  --ochre-soft: #EFE3CB;
+  --slate:      #6B7280;   /* rail text, captions, secondary */
+  --hair:       #DEDACF;   /* hairlines */
+
+  /* Type */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style",
+           "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono",
+           "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --base:   1.0625rem;     /* body size */
+  --lh:     1.62;          /* body leading */
+  --measure: 34rem;        /* text column width — the readability constraint */
+  --rail:   7.5rem;        /* margin rail width */
+  --gap:    2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--base);
+  line-height: var(--lh);
+  /* never break a word mid-syllable — the fix for hyphen-split table labels */
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--ink-2); color: #fff; padding: .6rem 1rem;
+}
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.sheet {
+  max-width: calc(var(--rail) + var(--gap) + var(--measure) + 10rem);
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+
+a { color: var(--ochre); text-underline-offset: .18em; text-decoration-thickness: .06em; }
+a:hover { color: var(--ink-2); }
+
+/* ───────────────────────────── masthead ───────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--slate); margin: 0 0 2.25rem;
+}
+.eyebrow a { color: inherit; text-decoration: none; }
+.eyebrow a:hover { color: var(--ochre); }
+
+.masthead { margin-bottom: 3.5rem; }
+
+.mast-grid {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.folio {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 400; line-height: .9;
+  color: var(--ochre);
+  letter-spacing: -.02em;
+  display: block;
+  padding-top: .35rem;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.7rem);
+  line-height: 1.12; font-weight: 600; letter-spacing: -.012em;
+  color: var(--ink-2);
+  margin: 0 0 .7rem;
+  max-width: 22ch;
+}
+
+.deck {
+  font-size: 1.05rem; font-style: italic; color: var(--slate);
+  margin: 0; max-width: var(--measure);
+}
+
+.byline {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 2.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* ───────────────────────────── contents ───────────────────────────────── */
+.toc {
+  margin: 0 0 3.5rem;
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.toc__h {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--slate); margin: 0 0 .7rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.toc li { margin: 0; border-top: 1px solid var(--hair); }
+.toc li:last-child { border-bottom: 1px solid var(--hair); }
+.toc a {
+  display: flex; gap: .9rem; align-items: baseline;
+  padding: .5rem 0; text-decoration: none; color: var(--ink);
+  font-size: .95rem;
+}
+.toc a span {
+  font-family: var(--mono); font-size: .72rem; color: var(--ochre);
+  flex: 0 0 2.6rem;
+}
+.toc a:hover { color: var(--ochre); }
+
+/* ───────────────────────────── headings ───────────────────────────────── */
+main h2, main h3, main h4 {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: baseline;
+  break-after: avoid; page-break-after: avoid;
+}
+
+main h2 {
+  font-size: 1.45rem; font-weight: 600; letter-spacing: -.008em;
+  line-height: 1.25; color: var(--ink-2);
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink-2);
+}
+main h2:first-child { margin-top: 0; }
+
+main h3 {
+  font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+  color: var(--ink-2);
+  margin: 2.3rem 0 .6rem;
+}
+
+main h4 {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 1.9rem 0 .5rem;
+}
+
+/* the margin rail: section numbers and timecodes, set like margin codes */
+.rail {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 400; letter-spacing: .04em;
+  color: var(--ochre);
+  text-align: right;
+  white-space: nowrap;
+  padding-top: .18em;
+}
+main h2 .rail { font-size: .95rem; }
+.ht { min-width: 0; }
+
+/* ───────────────────────────── body text ──────────────────────────────── */
+main p, main ul, main ol, main hr {
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gap));
+}
+main p { margin-top: 0; margin-bottom: 1.05rem; }
+
+main ul, main ol { padding-left: 1.15rem; margin-bottom: 1.25rem; }
+main li { margin-bottom: .42rem; }
+main li > ul, main li > ol { margin-top: .42rem; margin-bottom: .2rem; margin-left: 0; }
+
+main li.check { list-style: none; margin-left: -1.15rem; display: flex; gap: .6rem; }
+.box { font-family: var(--mono); color: var(--ochre); flex: 0 0 auto; }
+
+strong { font-weight: 700; color: var(--ink-2); }
+
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); padding: .1em .35em; border-radius: 2px;
+  color: #6E4A12;
+}
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2.6rem 0 2.6rem calc(var(--rail) + var(--gap)); }
+
+/* ───────────────────────────── asides ─────────────────────────────────── */
+.aside {
+  margin: 1.5rem 0 1.5rem calc(var(--rail) + var(--gap));
+  max-width: var(--measure);
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ochre);
+  break-inside: avoid;
+}
+.aside > p:last-child, .aside > ul:last-child, .aside > ol:last-child { margin-bottom: 0; }
+.aside p, .aside ul, .aside ol { margin-left: 0; max-width: none; }
+.aside ul, .aside ol { padding-left: 1.1rem; }
+.aside p { font-size: .97rem; }
+
+.aside--note { background: transparent; border-left-color: var(--hair); padding-top: .3rem; padding-bottom: .3rem; }
+.aside--note p { color: var(--slate); font-style: italic; }
+.aside__tag {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+  margin-bottom: .35rem;
+}
+
+/* ─────────────────── panels: forms and flow diagrams ──────────────────── */
+/* These are fill-in templates and process maps, not source code — so they
+   read as light paper forms, never inverted slabs. */
+.panel {
+  margin: 1.6rem 0 1.9rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.panel figcaption {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  padding: .55rem .95rem .45rem;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hair);
+}
+.panel pre {
+  margin: 0; padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: .765rem; line-height: 1.55;
+  color: #2C3242;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.panel--flow pre { color: var(--ink-2); }
+
+/* ───────────────────────────── tables ─────────────────────────────────── */
+.table-wrap {
+  margin: 1.5rem 0 2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 9rem);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .845rem;
+  line-height: 1.45;
+}
+thead th {
+  background: var(--ink-2); color: #F7F5F0;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  text-align: left; vertical-align: bottom;
+  padding: .6rem .75rem;
+  /* header labels must never split mid-word */
+  white-space: nowrap;
+}
+tbody td, tbody th {
+  padding: .62rem .75rem;
+  vertical-align: top;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-weight: 400;
+}
+tbody th[scope="row"] {
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-2); font-weight: 500;
+  line-height: 1.35;
+}
+/* first columns are labels — give them room so words stay whole */
+tbody td:first-child, tbody th:first-child, thead th:first-child { min-width: 7.75rem; }
+.t--stub tbody th[scope="row"],
+.t--stub thead th.stub { min-width: 9.5rem; }
+tbody tr:nth-child(even) { background: #F8F6F1; }
+table strong { color: var(--ink-2); }
+
+/* ───────────────────────────── colophon ───────────────────────────────── */
+.colophon {
+  margin-top: 4.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--hair);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--slate);
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.colophon p { margin: 0; }
+
+/* ───────────────────────────── index page ─────────────────────────────── */
+.masthead--index { margin-bottom: 3rem; }
+.index-title {
+  font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.04;
+  font-weight: 600; letter-spacing: -.02em; color: var(--ink-2);
+  margin: 0 0 1.2rem; max-width: none;
+}
+.contents { list-style: none; margin: 0; padding: 0; max-width: none; }
+.contents li { border-top: 1px solid var(--hair); }
+.contents li:last-child { border-bottom: 1px solid var(--hair); }
+.contents a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: baseline;
+  padding: 1.05rem .25rem; text-decoration: none; color: var(--ink);
+  transition: background .12s ease;
+}
+.contents a:hover { background: var(--paper-2); }
+.contents .folio { font-size: 1.05rem; padding: 0; }
+.c-t { font-weight: 600; color: var(--ink-2); }
+.c-d { font-size: .92rem; color: var(--slate); font-style: italic; }
+
+/* ───────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 860px) {
+  :root { --rail: 0rem; --gap: 0rem; --measure: 100%; }
+  .sheet { padding: 2.25rem 1.25rem 3rem; }
+  main h2, main h3, main h4, .mast-grid { display: block; }
+  main p, main ul, main ol, main hr, .aside, .panel, .table-wrap, .toc, .colophon {
+    margin-left: 0; padding-left: 0;
+  }
+  .aside { padding-left: 1.1rem; }
+  /* dense reference tables scroll rather than compress — squeezing them is
+     what splits words mid-syllable */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 32rem; }
+  .table-wrap::after {
+    content: "Scroll for full table →";
+    display: block; font-family: var(--mono); font-size: .6rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--slate); padding: .4rem 0 .1rem;
+  }
+  .panel pre { padding-left: .9rem; }
+  .toc { padding-left: 0; }
+  .colophon { padding-left: 0; }
+  .rail {
+    display: inline-block; text-align: left; margin-bottom: .25rem;
+    padding-top: 0;
+  }
+  main h2 .rail, main h3 .rail { display: block; }
+  .folio { font-size: 1.6rem; margin-bottom: .5rem; }
+  .contents a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .c-d { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ───────────────────────────── print ──────────────────────────────────── */
+@media print {
+  :root { --rail: 5.5rem; --gap: 1rem; --measure: 100%; }
+  body { background: #fff; font-size: 10pt; }
+  .sheet { max-width: none; padding: 0; }
+  .toc, .skip, .colophon a { display: none; }
+  a { color: inherit; text-decoration: none; }
+  main h2 { break-after: avoid; }
+  .panel, .aside, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .panel pre { font-size: 7.6pt; white-space: pre-wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   The blocks below were ASCII in the source. They are research instruments —
+   forms, ladders, codebook entries, process maps — so they are set as such,
+   in the page's own type, never as monospace code.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp {
+  margin: 1.7rem 0 2.2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  break-inside: avoid;
+}
+.cmp__cap {
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 0 0 .7rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* ── decision ladder ─────────────────────────────────────────────────── */
+.ladder { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__rule {
+  display: grid; grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: .9rem; align-items: start;
+  padding: .95rem 0; margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ladder__rule:first-child { border-top: 1px solid var(--hair); }
+.ladder__n {
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+  padding-top: .18rem;
+}
+.ladder__q {
+  font-weight: 600; color: var(--ink-2); margin: 0 0 .25rem;
+  font-size: 1rem; line-height: 1.4; max-width: none;
+}
+.ladder__gloss {
+  margin: 0 0 .5rem; font-style: italic; color: var(--slate);
+  font-size: .92rem; max-width: none;
+}
+.ladder__out { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__out li {
+  position: relative; padding-left: 1.35rem; margin-bottom: .3rem;
+  font-size: .95rem;
+}
+.ladder__out li::before {
+  content: "→"; position: absolute; left: 0; top: 0;
+  color: var(--ochre); font-family: var(--mono); font-size: .85rem;
+}
+
+/* ── research form ───────────────────────────────────────────────────── */
+.cmp--form {
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--ink-2);
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+.cmp--form .cmp__cap { color: var(--ink-2); font-weight: 600; }
+
+.form__meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .4rem 1.6rem;
+  padding-bottom: 1rem; margin-bottom: .4rem;
+  border-bottom: 1px solid var(--hair);
+}
+.form__sec { margin-top: 1.4rem; }
+.form__h {
+  display: flex; align-items: baseline; gap: .65rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  margin: 0 0 .55rem;
+}
+.form__n {
+  color: var(--ochre); font-size: .68rem;
+  flex: 0 0 auto;
+}
+
+.fld { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .34rem; }
+.fld--sub { padding-left: 1.2rem; }
+.fld__l {
+  font-size: .875rem; color: var(--ink); flex: 0 0 auto; max-width: 68%;
+}
+.fld__fill {
+  flex: 1 1 auto; height: 0; align-self: flex-end;
+  border-bottom: 1px dotted #C8C2B4; margin-bottom: .22rem;
+}
+.fld__v {
+  font-size: .875rem; color: var(--ink-2); font-weight: 600;
+  flex: 1 1 auto; min-width: 0;
+}
+.fld--block { display: block; }
+.fld--block .fld__l { display: block; margin-bottom: .05rem; }
+.fld--block .fld__v { display: block; font-weight: 400; color: var(--ink); }
+.form--blank .fld__l { color: var(--slate); }
+
+/* ── codebook entries ────────────────────────────────────────────────── */
+.entry {
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  background: #FFFDF8; padding: 1.05rem 1.2rem; margin-bottom: 1rem;
+}
+.entry:last-child { margin-bottom: 0; }
+.entry__code {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  color: var(--ink-2); letter-spacing: .04em;
+  margin: 0 0 .7rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--hair); max-width: none;
+}
+.entry__dl { margin: 0; }
+.entry__row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .9rem; padding: .3rem 0;
+}
+.entry__row dt {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); padding-top: .2rem;
+}
+.entry__row dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* ── numbered process ────────────────────────────────────────────────── */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; max-width: none; }
+.steps li {
+  counter-increment: s; position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  border-top: 1px solid var(--hair); font-size: .95rem;
+}
+.steps li:last-child { border-bottom: 1px solid var(--hair); }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: .55rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+}
+
+/* ── label / description pairs ───────────────────────────────────────── */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.pair {
+  display: grid; grid-template-columns: 1.6rem 9.5rem minmax(0, 1fr);
+  gap: .9rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--hair);
+}
+.pairs .pair:last-child { border-bottom: 1px solid var(--hair); }
+.pair__n { font-family: var(--mono); font-size: .74rem; color: var(--ochre); }
+.pair__l {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+}
+.pair__d { font-size: .93rem; color: var(--ink); }
+
+/* ── the two-speed branch ────────────────────────────────────────────── */
+.cmp--branch { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.branch__src {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: #F7F5F0; border-radius: 2px;
+  padding: 1.1rem .6rem; text-align: center;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.branch__arms { display: grid; gap: .75rem; }
+.branch__arm {
+  position: relative; background: #FFFDF8;
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  padding: .8rem 1rem;
+}
+.branch__arm::before {
+  content: ""; position: absolute; left: -1.25rem; top: 50%;
+  width: 1.1rem; height: 1px; background: var(--hair);
+}
+.branch__arm h5 {
+  margin: 0 0 .3rem; font-size: .95rem; color: var(--ink-2);
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.branch__arm h5 em {
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); font-style: normal;
+}
+.branch__arm p { margin: 0 0 .2rem; font-size: .88rem; max-width: none; }
+.branch__out { color: var(--ochre); font-style: italic; }
+
+.t--matrix tbody th[scope="row"] { font-family: var(--serif); font-size: .84rem; }
+
+@media (max-width: 860px) {
+  .cmp { margin-left: 0; }
+  .cmp--branch { grid-template-columns: 1fr; }
+  .branch__arm::before { display: none; }
+  .entry__row { grid-template-columns: 1fr; gap: .1rem; }
+  .pair { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .pair__d { grid-column: 2; }
+  .cmp--form { padding: 1.1rem 1rem 1.2rem; }
+  .fld { flex-wrap: wrap; }
+  .fld__l { max-width: 100%; }
+}
+.ph { color: var(--slate); font-style: italic; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html">Qualitative Employee Listening</a></p>
+    <div class="mast-grid">
+      <span class="folio">01</span>
+      <div>
+        <h1>Qualitative Operating Model</h1>
+        <p class="deck">Intake, triage tiers, method fit, RACI, listening load, and scaling</p>
+      </div>
+    </div>
+    <p class="byline">Eldrin L. Deas, PhD</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents"><p class="toc__h">Contents</p><ol><li><a href="#the-problem-this-solves"><span>1</span>The problem this solves</a></li><li><a href="#intake-the-one-page-request"><span>2</span>Intake: the one-page request</a></li><li><a href="#service-tiers"><span>3</span>Service tiers</a></li><li><a href="#method-fit-decision-tree"><span>4</span>Method-fit decision tree</a></li><li><a href="#raci-in-a-matrixed-org"><span>5</span>RACI in a matrixed org</a></li><li><a href="#the-listening-load-ledger"><span>6</span>The Listening Load Ledger</a></li><li><a href="#scaling-the-certified-moderator-model"><span>7</span>Scaling: the certified moderator model</a></li><li><a href="#the-quarterly-review"><span>8</span>The quarterly review</a></li></ol></nav>
+
+  <main id="main">
+<h2 id="the-problem-this-solves"><span class="rail">1</span><span class="ht">The problem this solves</span></h2>
+<p>A single qualitative researcher supporting a global company will receive more requests than can be fulfilled and will receive most of them in the wrong shape. Requests arrive as <strong>methods</strong> ("can you run some focus groups?") when they should arrive as <strong>decisions</strong> ("we're choosing between two manager-enablement approaches and don't know why the first one stalled").</p>
+<p>The operating model does three things: it converts method requests into decision requests, it routes each to the cheapest method that can answer it, and it protects employees from being over-researched.</p>
+<h2 id="intake-the-one-page-request"><span class="rail">2</span><span class="ht">Intake: the one-page request</span></h2>
+<p>Requesters complete six fields. Anything longer gets abandoned; anything shorter gets ambiguous.</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Prompt</th><th>Why it's here</th></tr></thead><tbody><tr><td><strong>Decision</strong></td><td>What decision will this inform?</td><td>If there's no decision, this is curiosity — valuable, but queued differently</td></tr><tr><td><strong>Decision-maker</strong></td><td>Who makes it?</td><td>Named human, not a team</td></tr><tr><td><strong>Decision date</strong></td><td>When is it made?</td><td>Sets the tier, not the researcher's preference</td></tr><tr><td><strong>Current belief</strong></td><td>What do you already believe is true?</td><td>Surfaces the hypothesis being defended; also identifies confirmation risk early</td></tr><tr><td><strong>Disconfirmer</strong></td><td>What would you have to hear to change your mind?</td><td>The single highest-yield question on the form</td></tr><tr><td><strong>Prior evidence</strong></td><td>What survey items, prior studies, or data already touch this?</td><td>Triggers the synthesis check (Artifact 07) before new fieldwork</td></tr></tbody></table></div>
+<p><strong>Rejection is a service.</strong> Three legitimate outcomes of intake:</p>
+<ol><li><strong>Answered from the archive</strong> — a prior study already addresses this (see 07). Fastest possible turnaround; costs zero employee time.</li><li><strong>Routed to quant</strong> — the question is a prevalence or magnitude question. "How many people feel X" is not a qualitative question.</li><li><strong>Declined with reasoning</strong> — no decision attached, or the decision is already made and the request is for post-hoc justification. This one is named plainly and kindly.</li></ol>
+<h2 id="service-tiers"><span class="rail">3</span><span class="ht">Service tiers</span></h2>
+<p>Rigor and speed trade off. The dishonest move is to pretend they don't. Each tier carries an explicit rigor commitment that appears on the final deliverable, so a reader always knows what they're holding.</p>
+<div class="table-wrap"><table class="t--stub"><thead><tr><th class="stub"></th><th><strong>Tier 1 — Read</strong></th><th><strong>Tier 2 — Study</strong></th><th><strong>Tier 3 — Deep Dive</strong></th></tr></thead><tbody><tr><th scope="row"><strong>Turnaround</strong></th><td>3–5 business days</td><td>3–4 weeks</td><td>6–10 weeks</td></tr><tr><th scope="row"><strong>Typical n</strong></th><td>6–10 conversations, or existing open-text corpus</td><td>18–30 interviews or 4–6 groups</td><td>30–60 interviews + observation + document/text corpus</td></tr><tr><th scope="row"><strong>Analysis</strong></th><td>Rapid qualitative analysis (templated summaries → matrix)</td><td>RQA + inductive thematic pass; double-coded subset</td><td>Full thematic/framework analysis; codebook; negative case analysis; member reflection</td></tr><tr><th scope="row"><strong>Sampling</strong></th><td>Convenience or purposive-quick</td><td>Purposive with stratification plan</td><td>Purposive + theoretical; iterative</td></tr><tr><th scope="row"><strong>Claims permitted</strong></th><td>Directional; "here is a plausible explanation and what we'd need to confirm it"</td><td>Substantive; "here is what is happening and for whom"</td><td>Explanatory; "here is the mechanism and its boundary conditions"</td></tr><tr><th scope="row"><strong>Deliverable</strong></th><td>1-page memo, Tier-labeled</td><td>1-page memo + 3-page appendix</td><td>Memo + full report + joint displays</td></tr><tr><th scope="row"><strong>Good for</strong></th><td>An unexpected survey movement; a leader needs context before a Monday decision</td><td>Program evaluation; experience mapping; diagnosing a persistent score</td><td>Organizational health; culture mechanism work; anything that will set multi-year strategy</td></tr></tbody></table></div>
+<p>Tier 1 exists because the alternative to a fast, honestly-caveated qualitative read is not a slow rigorous one — it's a leader's anecdote from the two people who happened to email them. Tier 1 is not a compromise of rigor; it is rigor applied under an explicit time constraint, and the rapid qualitative analysis literature supports it when the domain is bounded and the data collection is semi-structured.</p>
+<h2 id="method-fit-decision-tree"><span class="rail">4</span><span class="ht">Method-fit decision tree</span></h2>
+<p>Run top to bottom. Stop at the first match.</p>
+<div class="cmp cmp--ladder"><p class="cmp__cap">Method-fit ladder</p><ol class="ladder"><li class="ladder__rule"><span class="ladder__n">1</span><div class="ladder__body"><p class="ladder__q">Is the question about PREVALENCE or MAGNITUDE?</p><p class="ladder__gloss">"how many," "how much," "is the difference real"</p><ul class="ladder__out"><li>Not qualitative. Route to the survey/analytics partner.</li><li>Qual may follow to explain the result.</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">2</span><div class="ladder__body"><p class="ladder__q">Is the question about MEANING?</p><p class="ladder__gloss">"what does X mean to people," "why do these two groups read the same policy differently"</p><ul class="ladder__out"><li>1:1 semi-structured interviews. Sensitive or status-differentiated topics: always 1:1, never groups.</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">3</span><div class="ladder__body"><p class="ladder__q">Is the question about the GAP BETWEEN STATED AND ENACTED?</p><p class="ladder__gloss">"we say we do X — do we?"</p><ul class="ladder__out"><li>Observation / pragmatic ethnography. Sit in the meetings, watch the ritual, read the artifacts. Self-report cannot answer this.</li><li>Second choice: artifact and document analysis (docs, comms, decision memos, retros).</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">4</span><div class="ladder__body"><p class="ladder__q">Is the question about NORM FORMATION or SHARED LANGUAGE?</p><p class="ladder__gloss">"how does this team collectively make sense of the policy"</p><ul class="ladder__out"><li>Focus groups. Groups are for interaction effects, not for interviewing five people at once to save time.</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">5</span><div class="ladder__body"><p class="ladder__q">Is the question about an EXPERIENCE OVER TIME?</p><p class="ladder__gloss">"what does the first 90 days actually feel like"</p><ul class="ladder__out"><li>Longitudinal diary study or sequential interviews at defined moments. One retrospective interview will give you a reconstructed narrative, not the experience.</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">6</span><div class="ladder__body"><p class="ladder__q">Is the question about SOMETHING WE ALREADY HAVE TEXT ON?</p><p class="ladder__gloss">open-text survey comments, exit interview notes, forums, manager feedback records</p><ul class="ladder__out"><li>Structured content/thematic analysis of the existing corpus. Cheapest possible answer. Always check this first.</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">7</span><div class="ladder__body"><p class="ladder__q">Is the question about WHY A NUMBER MOVED?</p><ul class="ladder__out"><li>Explanatory sequential mixed methods. See Artifact 06.</li></ul></div></li><li class="ladder__rule"><span class="ladder__n">8</span><div class="ladder__body"><p class="ladder__q">Is the question ALREADY ANSWERED SOMEWHERE INTERNALLY?</p><ul class="ladder__out"><li>Evidence synthesis. See Artifact 07.</li></ul></div></li></ol></div>
+<p><strong>Sample size</strong> is set by information power, not a fixed number: a narrow aim, a specific and homogeneous sample, strong prior theory, high-quality dialogue, and a case-based analysis strategy each <em>reduce</em> the n required. A broad aim across a heterogeneous global population raises it sharply. Every design brief states the information-power reasoning rather than asserting "we'll do 20 interviews."</p>
+<h2 id="raci-in-a-matrixed-org"><span class="rail">5</span><span class="ht">RACI in a matrixed org</span></h2>
+<div class="table-wrap"><table><thead><tr><th>Activity</th><th>Qual Researcher</th><th>Employee Listening (survey)</th><th>GBP program owner</th><th>HRBP</th><th>Legal/Privacy</th></tr></thead><tbody><tr><td>Question framing</td><td>R</td><td>C</td><td>A</td><td>C</td><td>I</td></tr><tr><td>Design &amp; sampling</td><td>A/R</td><td>C</td><td>C</td><td>C</td><td>C</td></tr><tr><td>Jurisdiction &amp; works-council check</td><td>R</td><td>I</td><td>I</td><td>C</td><td><strong>A</strong></td></tr><tr><td>Participant recruitment</td><td>R</td><td>I</td><td>C</td><td>C</td><td>I</td></tr><tr><td>Fieldwork</td><td>A/R</td><td>I</td><td>I</td><td>I</td><td>I</td></tr><tr><td>Analysis &amp; interpretation</td><td>A/R</td><td>C</td><td>C</td><td>C</td><td>I</td></tr><tr><td>Findings review (pre-release)</td><td>R</td><td>C</td><td>C</td><td>C</td><td>C</td></tr><tr><td>Action planning</td><td>C</td><td>C</td><td><strong>A</strong></td><td>R</td><td>I</td></tr><tr><td>Follow-through tracking</td><td>C</td><td>C</td><td>A</td><td>R</td><td>I</td></tr></tbody></table></div>
+<p>Two deliberate choices. <strong>Interpretation is not shared.</strong> Stakeholders review findings for factual error, missing context, and re-identification risk — not to negotiate what the data says. And <strong>action is not owned by research.</strong> The researcher is accountable for the finding being true, usable, and delivered in time; the program owner is accountable for what happens next. Blurring this makes researchers into advocates and destroys their value as an honest instrument.</p>
+<h2 id="the-listening-load-ledger"><span class="rail">6</span><span class="ht">The Listening Load Ledger</span></h2>
+<p>Employees are a finite research resource, and in a distributed organization the same visible, articulate, over-indexed people get asked for everything. The ledger is a simple shared register tracking, per organizational unit:</p>
+<ul><li>Every listening touch in the trailing 12 months (survey, pulse, interview, focus group, UX study, program evaluation) — from <strong>all</strong> requesting teams, not just Employee Listening</li><li>Participation burden in minutes</li><li>Whether findings were ever returned to that population</li></ul>
+<p><strong>Standing rules:</strong></p>
+<ul><li>No individual is asked for more than <strong>two</strong> qualitative engagements per year without an explicit exception.</li><li>Any population sampled must receive <strong>something back</strong> — a summary, a manager brief, a note on what changed — within 60 days. This is the single highest-leverage driver of future participation rates.</li><li>Units in the top decile of load are flagged; new requests against them require the requester to justify why an under-sampled population can't answer the question instead.</li><li>Under-sampled populations are flagged too. Chronic under-sampling of a region, function, or shift type is a data quality problem, and it produces exactly the blind spots that later become surprises.</li></ul>
+<p>I have not seen a listening function do this well, and I think it is the clearest early signal that a research team is stewarding employee trust rather than spending it.</p>
+<h2 id="scaling-the-certified-moderator-model"><span class="rail">7</span><span class="ht">Scaling: the certified moderator model</span></h2>
+<p>One researcher cannot personally moderate a global organization. The scaling answer is not to lower the bar; it is to <strong>separate the parts of qualitative work that require a trained researcher from the parts that don't.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Stays with the researcher (never delegated)</th><th>Can be distributed with training</th></tr></thead><tbody><tr><td>Study design and sampling strategy</td><td>Moderation against a written protocol</td></tr><tr><td>Codebook development</td><td>Templated interview summarization (RQA)</td></tr><tr><td>Interpretation and meta-inference</td><td>Note-taking and quality flagging</td></tr><tr><td>Confidence/evidence tiering</td><td>Recruitment logistics</td></tr><tr><td>Publication decisions and re-identification review</td><td>Local-language and local-context adaptation input</td></tr></tbody></table></div>
+<p><strong>Certification (a half-day plus supervised practice):</strong></p>
+<ol><li>Protocol fidelity — running the guide, and knowing when departing from it is correct</li><li>Probing without leading — the single most common failure; practiced with recorded feedback</li><li>Confidentiality mechanics and the escalation protocol (Artifact 08)</li><li>Summary template calibration — every certified moderator summarizes the same practice transcript; summaries are compared against a reference and discussed until the team converges. This calibration step is what makes distributed rapid analysis defensible rather than merely fast.</li><li>Recertification annually, plus a calibration exercise at the start of every multi-moderator study</li></ol>
+<p><strong>Who gets certified:</strong> interested HRBPs, GBP program managers, and analysts on the Employee Listening team. The side effect is at least as valuable as the capacity gain — stakeholders who have personally sat in ten interviews argue with findings very differently than stakeholders who have only read decks.</p>
+<h2 id="the-quarterly-review"><span class="rail">8</span><span class="ht">The quarterly review</span></h2>
+<p>Four questions, asked publicly of the function:</p>
+<ol><li><strong>Decision yield.</strong> What share of completed studies changed a decision, and can we name the decision? (Target: &gt;60%. Below 40% means we're studying the wrong things.)</li><li><strong>Latency.</strong> Did findings land before the decision date? (Any miss is a design failure, not a fieldwork failure.)</li><li><strong>Load.</strong> Did we stay inside the ledger's limits? Did every sampled population get something back?</li><li><strong>Calibration.</strong> Where were we wrong? Any finding later contradicted by better evidence gets written up. A research function that never publishes its own misses isn't measuring itself.</li></ol>
+  </main>
+
+  <footer class="colophon">
+    <p><a href="index.html">← All documents</a></p>
+    <p>Eldrin L. Deas, PhD</p>
+  </footer>
+</div>
+</body>
+</html>

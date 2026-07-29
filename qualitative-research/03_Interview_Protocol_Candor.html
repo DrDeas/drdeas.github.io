@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 — Interview Protocol: Candor in Practice</title>
+<meta name="author" content="Eldrin L. Deas, PhD">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   EDIT HERE FIRST — everything below is derived from these values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Palette — archival: blue-black ink, aged ochre, near-white paper */
+  --paper:      #FCFBF8;
+  --paper-2:    #F4F2EC;   /* panel tint */
+  --ink:        #191D26;   /* body text */
+  --ink-2:      #24304A;   /* structural blue-black: headings, table heads */
+  --ochre:      #9C6B1F;   /* the one accent: rails, markers, links */
+  --ochre-soft: #EFE3CB;
+  --slate:      #6B7280;   /* rail text, captions, secondary */
+  --hair:       #DEDACF;   /* hairlines */
+
+  /* Type */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style",
+           "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono",
+           "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --base:   1.0625rem;     /* body size */
+  --lh:     1.62;          /* body leading */
+  --measure: 34rem;        /* text column width — the readability constraint */
+  --rail:   7.5rem;        /* margin rail width */
+  --gap:    2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--base);
+  line-height: var(--lh);
+  /* never break a word mid-syllable — the fix for hyphen-split table labels */
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--ink-2); color: #fff; padding: .6rem 1rem;
+}
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.sheet {
+  max-width: calc(var(--rail) + var(--gap) + var(--measure) + 10rem);
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+
+a { color: var(--ochre); text-underline-offset: .18em; text-decoration-thickness: .06em; }
+a:hover { color: var(--ink-2); }
+
+/* ───────────────────────────── masthead ───────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--slate); margin: 0 0 2.25rem;
+}
+.eyebrow a { color: inherit; text-decoration: none; }
+.eyebrow a:hover { color: var(--ochre); }
+
+.masthead { margin-bottom: 3.5rem; }
+
+.mast-grid {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.folio {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 400; line-height: .9;
+  color: var(--ochre);
+  letter-spacing: -.02em;
+  display: block;
+  padding-top: .35rem;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.7rem);
+  line-height: 1.12; font-weight: 600; letter-spacing: -.012em;
+  color: var(--ink-2);
+  margin: 0 0 .7rem;
+  max-width: 22ch;
+}
+
+.deck {
+  font-size: 1.05rem; font-style: italic; color: var(--slate);
+  margin: 0; max-width: var(--measure);
+}
+
+.byline {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 2.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* ───────────────────────────── contents ───────────────────────────────── */
+.toc {
+  margin: 0 0 3.5rem;
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.toc__h {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--slate); margin: 0 0 .7rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.toc li { margin: 0; border-top: 1px solid var(--hair); }
+.toc li:last-child { border-bottom: 1px solid var(--hair); }
+.toc a {
+  display: flex; gap: .9rem; align-items: baseline;
+  padding: .5rem 0; text-decoration: none; color: var(--ink);
+  font-size: .95rem;
+}
+.toc a span {
+  font-family: var(--mono); font-size: .72rem; color: var(--ochre);
+  flex: 0 0 2.6rem;
+}
+.toc a:hover { color: var(--ochre); }
+
+/* ───────────────────────────── headings ───────────────────────────────── */
+main h2, main h3, main h4 {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: baseline;
+  break-after: avoid; page-break-after: avoid;
+}
+
+main h2 {
+  font-size: 1.45rem; font-weight: 600; letter-spacing: -.008em;
+  line-height: 1.25; color: var(--ink-2);
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink-2);
+}
+main h2:first-child { margin-top: 0; }
+
+main h3 {
+  font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+  color: var(--ink-2);
+  margin: 2.3rem 0 .6rem;
+}
+
+main h4 {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 1.9rem 0 .5rem;
+}
+
+/* the margin rail: section numbers and timecodes, set like margin codes */
+.rail {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 400; letter-spacing: .04em;
+  color: var(--ochre);
+  text-align: right;
+  white-space: nowrap;
+  padding-top: .18em;
+}
+main h2 .rail { font-size: .95rem; }
+.ht { min-width: 0; }
+
+/* ───────────────────────────── body text ──────────────────────────────── */
+main p, main ul, main ol, main hr {
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gap));
+}
+main p { margin-top: 0; margin-bottom: 1.05rem; }
+
+main ul, main ol { padding-left: 1.15rem; margin-bottom: 1.25rem; }
+main li { margin-bottom: .42rem; }
+main li > ul, main li > ol { margin-top: .42rem; margin-bottom: .2rem; margin-left: 0; }
+
+main li.check { list-style: none; margin-left: -1.15rem; display: flex; gap: .6rem; }
+.box { font-family: var(--mono); color: var(--ochre); flex: 0 0 auto; }
+
+strong { font-weight: 700; color: var(--ink-2); }
+
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); padding: .1em .35em; border-radius: 2px;
+  color: #6E4A12;
+}
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2.6rem 0 2.6rem calc(var(--rail) + var(--gap)); }
+
+/* ───────────────────────────── asides ─────────────────────────────────── */
+.aside {
+  margin: 1.5rem 0 1.5rem calc(var(--rail) + var(--gap));
+  max-width: var(--measure);
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ochre);
+  break-inside: avoid;
+}
+.aside > p:last-child, .aside > ul:last-child, .aside > ol:last-child { margin-bottom: 0; }
+.aside p, .aside ul, .aside ol { margin-left: 0; max-width: none; }
+.aside ul, .aside ol { padding-left: 1.1rem; }
+.aside p { font-size: .97rem; }
+
+.aside--note { background: transparent; border-left-color: var(--hair); padding-top: .3rem; padding-bottom: .3rem; }
+.aside--note p { color: var(--slate); font-style: italic; }
+.aside__tag {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+  margin-bottom: .35rem;
+}
+
+/* ─────────────────── panels: forms and flow diagrams ──────────────────── */
+/* These are fill-in templates and process maps, not source code — so they
+   read as light paper forms, never inverted slabs. */
+.panel {
+  margin: 1.6rem 0 1.9rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.panel figcaption {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  padding: .55rem .95rem .45rem;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hair);
+}
+.panel pre {
+  margin: 0; padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: .765rem; line-height: 1.55;
+  color: #2C3242;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.panel--flow pre { color: var(--ink-2); }
+
+/* ───────────────────────────── tables ─────────────────────────────────── */
+.table-wrap {
+  margin: 1.5rem 0 2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 9rem);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .845rem;
+  line-height: 1.45;
+}
+thead th {
+  background: var(--ink-2); color: #F7F5F0;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  text-align: left; vertical-align: bottom;
+  padding: .6rem .75rem;
+  /* header labels must never split mid-word */
+  white-space: nowrap;
+}
+tbody td, tbody th {
+  padding: .62rem .75rem;
+  vertical-align: top;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-weight: 400;
+}
+tbody th[scope="row"] {
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-2); font-weight: 500;
+  line-height: 1.35;
+}
+/* first columns are labels — give them room so words stay whole */
+tbody td:first-child, tbody th:first-child, thead th:first-child { min-width: 7.75rem; }
+.t--stub tbody th[scope="row"],
+.t--stub thead th.stub { min-width: 9.5rem; }
+tbody tr:nth-child(even) { background: #F8F6F1; }
+table strong { color: var(--ink-2); }
+
+/* ───────────────────────────── colophon ───────────────────────────────── */
+.colophon {
+  margin-top: 4.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--hair);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--slate);
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.colophon p { margin: 0; }
+
+/* ───────────────────────────── index page ─────────────────────────────── */
+.masthead--index { margin-bottom: 3rem; }
+.index-title {
+  font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.04;
+  font-weight: 600; letter-spacing: -.02em; color: var(--ink-2);
+  margin: 0 0 1.2rem; max-width: none;
+}
+.contents { list-style: none; margin: 0; padding: 0; max-width: none; }
+.contents li { border-top: 1px solid var(--hair); }
+.contents li:last-child { border-bottom: 1px solid var(--hair); }
+.contents a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: baseline;
+  padding: 1.05rem .25rem; text-decoration: none; color: var(--ink);
+  transition: background .12s ease;
+}
+.contents a:hover { background: var(--paper-2); }
+.contents .folio { font-size: 1.05rem; padding: 0; }
+.c-t { font-weight: 600; color: var(--ink-2); }
+.c-d { font-size: .92rem; color: var(--slate); font-style: italic; }
+
+/* ───────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 860px) {
+  :root { --rail: 0rem; --gap: 0rem; --measure: 100%; }
+  .sheet { padding: 2.25rem 1.25rem 3rem; }
+  main h2, main h3, main h4, .mast-grid { display: block; }
+  main p, main ul, main ol, main hr, .aside, .panel, .table-wrap, .toc, .colophon {
+    margin-left: 0; padding-left: 0;
+  }
+  .aside { padding-left: 1.1rem; }
+  /* dense reference tables scroll rather than compress — squeezing them is
+     what splits words mid-syllable */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 32rem; }
+  .table-wrap::after {
+    content: "Scroll for full table →";
+    display: block; font-family: var(--mono); font-size: .6rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--slate); padding: .4rem 0 .1rem;
+  }
+  .panel pre { padding-left: .9rem; }
+  .toc { padding-left: 0; }
+  .colophon { padding-left: 0; }
+  .rail {
+    display: inline-block; text-align: left; margin-bottom: .25rem;
+    padding-top: 0;
+  }
+  main h2 .rail, main h3 .rail { display: block; }
+  .folio { font-size: 1.6rem; margin-bottom: .5rem; }
+  .contents a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .c-d { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ───────────────────────────── print ──────────────────────────────────── */
+@media print {
+  :root { --rail: 5.5rem; --gap: 1rem; --measure: 100%; }
+  body { background: #fff; font-size: 10pt; }
+  .sheet { max-width: none; padding: 0; }
+  .toc, .skip, .colophon a { display: none; }
+  a { color: inherit; text-decoration: none; }
+  main h2 { break-after: avoid; }
+  .panel, .aside, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .panel pre { font-size: 7.6pt; white-space: pre-wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   The blocks below were ASCII in the source. They are research instruments —
+   forms, ladders, codebook entries, process maps — so they are set as such,
+   in the page's own type, never as monospace code.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp {
+  margin: 1.7rem 0 2.2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  break-inside: avoid;
+}
+.cmp__cap {
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 0 0 .7rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* ── decision ladder ─────────────────────────────────────────────────── */
+.ladder { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__rule {
+  display: grid; grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: .9rem; align-items: start;
+  padding: .95rem 0; margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ladder__rule:first-child { border-top: 1px solid var(--hair); }
+.ladder__n {
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+  padding-top: .18rem;
+}
+.ladder__q {
+  font-weight: 600; color: var(--ink-2); margin: 0 0 .25rem;
+  font-size: 1rem; line-height: 1.4; max-width: none;
+}
+.ladder__gloss {
+  margin: 0 0 .5rem; font-style: italic; color: var(--slate);
+  font-size: .92rem; max-width: none;
+}
+.ladder__out { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__out li {
+  position: relative; padding-left: 1.35rem; margin-bottom: .3rem;
+  font-size: .95rem;
+}
+.ladder__out li::before {
+  content: "→"; position: absolute; left: 0; top: 0;
+  color: var(--ochre); font-family: var(--mono); font-size: .85rem;
+}
+
+/* ── research form ───────────────────────────────────────────────────── */
+.cmp--form {
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--ink-2);
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+.cmp--form .cmp__cap { color: var(--ink-2); font-weight: 600; }
+
+.form__meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .4rem 1.6rem;
+  padding-bottom: 1rem; margin-bottom: .4rem;
+  border-bottom: 1px solid var(--hair);
+}
+.form__sec { margin-top: 1.4rem; }
+.form__h {
+  display: flex; align-items: baseline; gap: .65rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  margin: 0 0 .55rem;
+}
+.form__n {
+  color: var(--ochre); font-size: .68rem;
+  flex: 0 0 auto;
+}
+
+.fld { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .34rem; }
+.fld--sub { padding-left: 1.2rem; }
+.fld__l {
+  font-size: .875rem; color: var(--ink); flex: 0 0 auto; max-width: 68%;
+}
+.fld__fill {
+  flex: 1 1 auto; height: 0; align-self: flex-end;
+  border-bottom: 1px dotted #C8C2B4; margin-bottom: .22rem;
+}
+.fld__v {
+  font-size: .875rem; color: var(--ink-2); font-weight: 600;
+  flex: 1 1 auto; min-width: 0;
+}
+.fld--block { display: block; }
+.fld--block .fld__l { display: block; margin-bottom: .05rem; }
+.fld--block .fld__v { display: block; font-weight: 400; color: var(--ink); }
+.form--blank .fld__l { color: var(--slate); }
+
+/* ── codebook entries ────────────────────────────────────────────────── */
+.entry {
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  background: #FFFDF8; padding: 1.05rem 1.2rem; margin-bottom: 1rem;
+}
+.entry:last-child { margin-bottom: 0; }
+.entry__code {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  color: var(--ink-2); letter-spacing: .04em;
+  margin: 0 0 .7rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--hair); max-width: none;
+}
+.entry__dl { margin: 0; }
+.entry__row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .9rem; padding: .3rem 0;
+}
+.entry__row dt {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); padding-top: .2rem;
+}
+.entry__row dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* ── numbered process ────────────────────────────────────────────────── */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; max-width: none; }
+.steps li {
+  counter-increment: s; position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  border-top: 1px solid var(--hair); font-size: .95rem;
+}
+.steps li:last-child { border-bottom: 1px solid var(--hair); }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: .55rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+}
+
+/* ── label / description pairs ───────────────────────────────────────── */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.pair {
+  display: grid; grid-template-columns: 1.6rem 9.5rem minmax(0, 1fr);
+  gap: .9rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--hair);
+}
+.pairs .pair:last-child { border-bottom: 1px solid var(--hair); }
+.pair__n { font-family: var(--mono); font-size: .74rem; color: var(--ochre); }
+.pair__l {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+}
+.pair__d { font-size: .93rem; color: var(--ink); }
+
+/* ── the two-speed branch ────────────────────────────────────────────── */
+.cmp--branch { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.branch__src {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: #F7F5F0; border-radius: 2px;
+  padding: 1.1rem .6rem; text-align: center;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.branch__arms { display: grid; gap: .75rem; }
+.branch__arm {
+  position: relative; background: #FFFDF8;
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  padding: .8rem 1rem;
+}
+.branch__arm::before {
+  content: ""; position: absolute; left: -1.25rem; top: 50%;
+  width: 1.1rem; height: 1px; background: var(--hair);
+}
+.branch__arm h5 {
+  margin: 0 0 .3rem; font-size: .95rem; color: var(--ink-2);
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.branch__arm h5 em {
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); font-style: normal;
+}
+.branch__arm p { margin: 0 0 .2rem; font-size: .88rem; max-width: none; }
+.branch__out { color: var(--ochre); font-style: italic; }
+
+.t--matrix tbody th[scope="row"] { font-family: var(--serif); font-size: .84rem; }
+
+@media (max-width: 860px) {
+  .cmp { margin-left: 0; }
+  .cmp--branch { grid-template-columns: 1fr; }
+  .branch__arm::before { display: none; }
+  .entry__row { grid-template-columns: 1fr; gap: .1rem; }
+  .pair { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .pair__d { grid-column: 2; }
+  .cmp--form { padding: 1.1rem 1rem 1.2rem; }
+  .fld { flex-wrap: wrap; }
+  .fld__l { max-width: 100%; }
+}
+.ph { color: var(--slate); font-style: italic; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html">Qualitative Employee Listening</a></p>
+    <div class="mast-grid">
+      <span class="folio">03</span>
+      <div>
+        <h1>Interview Protocol: Candor in Practice</h1>
+        <p class="deck">Semi-structured protocol, probe architecture, cultural adaptation</p>
+      </div>
+    </div>
+    <p class="byline">Eldrin L. Deas, PhD</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents"><p class="toc__h">Contents</p><ol><li><a href="#moderator-orientation-read-before-every-session">Moderator orientation (read before every session)</a></li><li><a href="#opening-5-min"><span>0</span>Opening (5 min)</a></li><li><a href="#grounding-in-the-concrete-10-min"><span>1</span>Grounding in the concrete (10 min)</a></li><li><a href="#the-enacted-norm-15-min"><span>2</span>The enacted norm (15 min)</a></li><li><a href="#performance-clarity-and-standing-15-min"><span>3</span>Performance clarity and standing (15 min)</a></li><li><a href="#mechanism-and-boundary-10-min"><span>4</span>Mechanism and boundary (10 min)</a></li><li><a href="#close-5-min"><span>5</span>Close (5 min)</a></li><li><a href="#probe-architecture-reference">Probe architecture (reference)</a></li><li><a href="#cross-cultural-adaptation-notes">Cross-cultural adaptation notes</a></li></ol></nav>
+
+  <main id="main">
+<p><strong>Study:</strong> How employees and managers experience feedback, candor, and performance clarity <strong>Format:</strong> 1:1 semi-structured, 60 minutes, remote, recorded with permission <strong>Version:</strong> 1.0 | Two variants: <strong>[R]</strong> individual contributor / report, <strong>[M]</strong> people manager</p>
+<h2 id="moderator-orientation-read-before-every-session"><span class="ht">Moderator orientation (read before every session)</span></h2>
+<p><strong>What this protocol is trying to do.</strong> Survey items on feedback and performance clarity measure <em>reported states</em>. This protocol targets <em>enacted experience</em> — the specific conversation that happened, in the room it happened in, with the words that were actually used. Nearly every question below is anchored to a concrete incident for that reason. When a participant answers in the abstract ("I think our culture is pretty direct"), that is a signal to re-anchor, not an answer to record.</p>
+<p><strong>The core methodological commitment: incident before opinion.</strong> People are unreliable narrators of their own general dispositions and highly reliable narrators of specific recent events. Get the event first. Opinions elicited <em>after</em> an incident is on the table are grounded; opinions elicited before it become the frame the incident gets bent to fit.</p>
+<p><strong>On this topic specifically.</strong> A high-performance culture with an explicit retention standard produces genuinely mixed experience — clarity that some people find liberating and others find destabilizing, often within the same team. The failure mode for a moderator here is inadvertently signaling which experience is the "right" one. Two guardrails: never use an evaluative adjective the participant hasn't used first, and probe positive accounts exactly as hard as negative ones. If your transcript shows you asked four follow-ups after a criticism and one after a compliment, you have introduced a finding rather than found one.</p>
+<p><strong>Positionality.</strong> Say plainly, once, at the top: I don't work in the reporting line of anyone we'll discuss, I'm not evaluating anyone, and nothing here reaches a manager in a form that identifies you. Then don't return to it — repeated reassurance reads as anxiety and produces guarded answers.</p>
+<h2 id="opening-5-min"><span class="rail">0</span><span class="ht">Opening (5 min)</span></h2>
+<aside class="aside"><p>Thanks for making time. I'm a researcher on the Employee Listening team. I'm talking with people across the company about how feedback and performance conversations actually work day to day — not to evaluate anyone, and not to check whether you're doing anything right.</p><p>Three things before we start. First, this is confidential: I'll take notes and, with your permission, record so I don't misquote you. The recording is deleted after transcription, the transcript is stripped of names, and nothing gets reported in any way that identifies you or your team. Second, there's no right answer here and I have no stake in what you say. Third, you can skip anything, and you can stop whenever you want, with no reason needed.</p><p>One thing I do have to be straight with you about: if you tell me something that indicates someone is at serious risk of harm, or a legal issue like harassment, I can't sit on that — I'd talk with you first about how it gets handled and who it goes to. Everything else stays in the research.</p><p>Any questions before I start recording?</p></aside>
+<p><em>[Confirm recording consent on tape. Then:]</em></p>
+<aside class="aside"><p>To start, just tell me what you do here and how long you've been doing it.</p></aside>
+<p><em>Moderator note: this warm-up is functional, not filler. Listen for how they describe scope and autonomy — it calibrates everything that follows, and it tells you whether "my manager" means someone they see daily or quarterly.</em></p>
+<h2 id="grounding-in-the-concrete-10-min"><span class="rail">1</span><span class="ht">Grounding in the concrete (10 min)</span></h2>
+<p><strong>[R] 1.1</strong> Think about the most recent time someone gave you feedback on your work — anything from a passing comment to a formal conversation. Walk me through it. Where were you, what prompted it, what did they actually say?</p>
+<p><strong>[M] 1.1</strong> Think about the most recent time you gave someone on your team substantive feedback. Walk me through it. What prompted it, how did you set it up, what did you actually say?</p>
+<aside class="aside aside--note"><span class="aside__tag">Note</span><p><strong>Probes — use in this order:</strong></p><ul><li>"What were the actual words, as best you remember?"</li><li>"What did you do in the twenty-four hours after?" <em>(behavioral consequence — the strongest single probe in this protocol)</em></li><li>"What did you think they meant by that?" <strong>[R]</strong> / "What do you think they took away?" <strong>[M]</strong></li><li>"How did you know the conversation was over?"</li><li>"Had you had a conversation like that with this person before?"</li></ul></aside>
+<p><strong>1.2</strong> How typical was that?</p>
+<aside class="aside"><ul><li>"If it wasn't typical, what would a typical one look like?"</li><li>"When was the last typical one?" <em>(If they can't produce one, that is itself a finding — record it.)</em></li></ul></aside>
+<p><strong>1.3</strong> Now think of a time feedback landed really well — you understood it, you could act on it, it changed something. Tell me about that one.</p>
+<aside class="aside"><ul><li>"What made that one different?"</li><li>"What did the person do that helped?"</li><li>"Was that person your manager?" <em>(Watch for feedback value concentrating outside the reporting line — a recurring and consequential pattern in flat, high-autonomy organizations.)</em></li></ul></aside>
+<p><strong>1.4</strong> And one that didn't land. Doesn't have to be dramatic — just one where you walked away without knowing what to do differently.</p>
+<aside class="aside"><ul><li>"What was missing?"</li><li>"Did you go back and ask?" → if no: <strong>"What made that not worth doing?"</strong> <em>(This is the psychological-safety question. It is far more informative than asking about psychological safety.)</em></li></ul></aside>
+<h2 id="the-enacted-norm-15-min"><span class="rail">2</span><span class="ht">The enacted norm (15 min)</span></h2>
+<p><strong>2.1</strong> When you think about how direct people are with each other here — how would you describe it to a friend who's considering joining?</p>
+<aside class="aside"><ul><li>"What example would you give them?"</li><li>"What would you warn them about?"</li><li>"What do you think they'd get wrong about it from the outside?"</li></ul></aside>
+<p><strong>2.2</strong> Is there a difference between how direct people are <em>about work</em> and how direct they are <em>about each other</em>?</p>
+<p><em>Moderator note: this distinction is where much of the real variance lives. Many organizations that are genuinely candid about work product are much less so about interpersonal dynamics, and people experience that inconsistency without having language for it. Let them find the language; don't supply it.</em></p>
+<p><strong>2.3</strong> Tell me about a time you decided <strong>not</strong> to say something you thought was true.</p>
+<aside class="aside"><ul><li>"What was the calculation?"</li><li>"What would have had to be different for you to say it?"</li><li>"Did anyone else say it?"</li><li>"Looking back — right call?"</li></ul></aside>
+<p><em>Moderator note: expect a pause. Sit in it. Do not rescue the silence; this question earns its answer at about eight seconds. If they genuinely can't recall an instance, ask "Is that unusual for you, or unusual here?"</em></p>
+<p><strong>2.4</strong> Who here is best at this? Don't name them — just describe what they do.</p>
+<aside class="aside"><ul><li>"How did they learn that?"</li><li>"Is that something the company taught, or something they brought?"</li></ul></aside>
+<p><em>Moderator note: high-yield question. Descriptions of exemplars reveal the operative local standard far more accurately than asking about the standard directly. Also generates the most usable, most actionable material in the whole protocol.</em></p>
+<h2 id="performance-clarity-and-standing-15-min"><span class="rail">3</span><span class="ht">Performance clarity and standing (15 min)</span></h2>
+<p><em>Transition: "I want to shift to something related — how people here understand where they stand."</em></p>
+<p><strong>[R] 3.1</strong> How do you know how you're doing?</p>
+<aside class="aside"><ul><li>"When did you last know that with confidence?"</li><li>"What's the signal — is it something someone says, or something else?"</li><li>"If you had to guess how your manager would describe your last six months, what would they say?" → <strong>"How confident are you in that guess?"</strong></li></ul></aside>
+<p><strong>[M] 3.1</strong> How do you make sure the people on your team know where they stand?</p>
+<aside class="aside"><ul><li>"Walk me through how you did that with one person recently."</li><li>"How do you know it landed?"</li><li>"When was the last time someone was surprised by something you told them?" → "What happened?"</li></ul></aside>
+<p><strong>3.2</strong> <em>(Introduce only if the participant has already raised it; otherwise use the neutral framing below.)</em> The company is explicit that it aims to have the strongest possible team in every role, and managers are asked to think about whether they'd fight to keep each person. How does that show up for you day to day?</p>
+<aside class="aside"><ul><li>"When did you first understand what that meant?"</li><li>"Who explained it, or how did you figure it out?"</li><li>"What does it change about how you work — specifically?"</li><li>"What does it change about how you talk to people?"</li><li>"Is what it means to you the same as what it means to the people around you?"</li></ul><p><strong>[M] add:</strong> "How do you talk about it with your team, if you do?" <strong>[M] add:</strong> "What do you find hardest to explain about it?"</p></aside>
+<p><em>Moderator note — the hardest section to run well. Three rules. (1) Use the organization's own framing, not a loaded paraphrase. (2) Do not signal a stance in either direction; "How does that show up for you?" is neutral, "How do you cope with that?" is not, and neither is "That must be motivating." (3) If a participant becomes distressed, stop the section. Ask if they'd like a break, remind them they can skip it, and move to Section 4. The finding is not worth the cost, and a distressed participant produces bad data anyway.</em></p>
+<p><strong>3.3</strong> Has your understanding of that changed since you joined?</p>
+<aside class="aside"><ul><li>"What changed it?"</li><li>"Do you think newer people read it the way you do?"</li></ul></aside>
+<h2 id="mechanism-and-boundary-10-min"><span class="rail">4</span><span class="ht">Mechanism and boundary (10 min)</span></h2>
+<p><strong>4.1</strong> If you could change one thing about how feedback works here, what would it be?</p>
+<aside class="aside"><ul><li>"What would that fix?"</li><li>"What would it cost?" <em>(Asking for the tradeoff separates considered suggestions from wishes and dramatically improves the quality of what you can report.)</em></li></ul></aside>
+<p><strong>4.2</strong> Is there anything about this that works differently on your team than elsewhere?</p>
+<aside class="aside"><ul><li>"Why do you think that is?"</li></ul></aside>
+<p><strong>4.3</strong> Is there any part of this that you think works differently for people in your region, or coming from a different background than the people who set the norms?</p>
+<p><em>Moderator note: deliberately last and deliberately open. Placed early it becomes a demographic prompt that participants perform against. Placed here, after forty-five minutes of concrete material, it lets people connect their own accounts to structural explanation if they see one — and lets them decline if they don't.</em></p>
+<h2 id="close-5-min"><span class="rail">5</span><span class="ht">Close (5 min)</span></h2>
+<p><strong>5.1</strong> What haven't I asked about that I should have?</p>
+<p><strong>5.2</strong> If you were me, and you got to ask the next person one question — what would it be?</p>
+<p><em>Moderator note: 5.2 is the best protocol-improvement instrument I know. It surfaces the question the participant wanted to answer, and by interview six or seven the same suggested question recurring across participants tells you the guide has a hole. Log every answer; review after every third interview.</em></p>
+<aside class="aside"><p>Thank you. Two things: nothing you said goes anywhere in a form that identifies you. And you'll get a summary of what we learned overall — not a report on you or your team — within about a month of when this wraps up.</p></aside>
+<h2 id="probe-architecture-reference"><span class="ht">Probe architecture (reference)</span></h2>
+<p>Five probe types, used deliberately rather than by instinct:</p>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Form</th><th>Use when</th></tr></thead><tbody><tr><td><strong>Incident</strong></td><td>"Tell me about the last time…"</td><td>Always first. Converts opinion into evidence.</td></tr><tr><td><strong>Detail</strong></td><td>"What were the actual words?" / "Where were you?"</td><td>Testing whether a memory is reconstructed or real</td></tr><tr><td><strong>Consequence</strong></td><td>"What did you do next?"</td><td>Behavioral verification of a reported attitude</td></tr><tr><td><strong>Ladder</strong></td><td>"What made that matter?" → repeat</td><td>Moving from artifact to value; stop after 2–3 rungs, further is confabulation</td></tr><tr><td><strong>Contrast</strong></td><td>"How was that different from…?"</td><td>Establishing boundary conditions and negative cases</td></tr></tbody></table></div>
+<p><strong>Never:</strong> double-barreled questions; "Do you feel supported?"; any question containing the answer; "So it sounds like you're saying X" as anything other than a genuine check the participant can reject. Summarize back only when you want to be corrected.</p>
+<p><strong>Silence is a tool.</strong> The average interviewer waits about two seconds. The most valuable material in a candor interview arrives between seconds four and ten.</p>
+<h2 id="cross-cultural-adaptation-notes"><span class="ht">Cross-cultural adaptation notes</span></h2>
+<p>The protocol is a starting instrument, not a script to be translated word-for-word. Localization decisions are logged in the study audit trail.</p>
+<p><strong>Language.</strong> For any non-English market, the protocol is forward-translated by a local-language moderator, back-translated by an independent bilingual, and reviewed by a panel of both — but back-translation is a <em>floor</em>, not the goal. It catches literal mistranslation and misses conceptual non-equivalence, which is the actual risk here. "Candor," "direct," and "feedback" carry different valence and different professional connotations across markets; the panel's job is to find the local construct that means what we mean, then note in the audit trail that the wording diverged and why.</p>
+<p><strong>Moderation style.</strong> In higher-context communication settings, a critique is frequently delivered through omission, third-party framing, or a shift in register rather than a direct statement. Two adaptations: (a) probe on what was <em>not</em> said — "Was there anything the conversation went around?"; (b) use third-person projection — "How do you think other people on your team would describe it?" — which is not evasion but a culturally appropriate route to a candid answer.</p>
+<p><strong>Silence norms.</strong> Comfortable pause length varies markedly. A moderator who applies a US-calibrated eight-second wait in every market will read hesitance where there is none, and will rush past reflection in markets where longer pauses are normal. Calibrate against the participant's own baseline in Section 0.</p>
+<p><strong>Status distance.</strong> Where hierarchical distance is greater, questions about a manager's behavior can be genuinely unanswerable as posed. Reframe toward process — "How do decisions about your work usually get communicated?" — rather than toward the individual.</p>
+<p><strong>Who moderates.</strong> Default to a local-language moderator with local context. The tradeoff is real: an insider gets access to nuance an outsider can't reach, and may also share the assumptions that make a norm invisible. For any market where a single moderator carries the whole sample, a second researcher reviews a subset of transcripts specifically for assumptions that went unprobed.</p>
+<p><strong>What does not get adapted.</strong> The confidentiality commitments, the escalation triggers, the incident-first structure, and the disconfirmation logic are constant everywhere. Everything else is negotiable to context.</p>
+  </main>
+
+  <footer class="colophon">
+    <p><a href="index.html">← All documents</a></p>
+    <p>Eldrin L. Deas, PhD</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 — Mixed-Methods Integration Protocol</title>
+<meta name="author" content="Eldrin L. Deas, PhD">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   EDIT HERE FIRST — everything below is derived from these values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Palette — archival: blue-black ink, aged ochre, near-white paper */
+  --paper:      #FCFBF8;
+  --paper-2:    #F4F2EC;   /* panel tint */
+  --ink:        #191D26;   /* body text */
+  --ink-2:      #24304A;   /* structural blue-black: headings, table heads */
+  --ochre:      #9C6B1F;   /* the one accent: rails, markers, links */
+  --ochre-soft: #EFE3CB;
+  --slate:      #6B7280;   /* rail text, captions, secondary */
+  --hair:       #DEDACF;   /* hairlines */
+
+  /* Type */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style",
+           "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono",
+           "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --base:   1.0625rem;     /* body size */
+  --lh:     1.62;          /* body leading */
+  --measure: 34rem;        /* text column width — the readability constraint */
+  --rail:   7.5rem;        /* margin rail width */
+  --gap:    2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--base);
+  line-height: var(--lh);
+  /* never break a word mid-syllable — the fix for hyphen-split table labels */
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--ink-2); color: #fff; padding: .6rem 1rem;
+}
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.sheet {
+  max-width: calc(var(--rail) + var(--gap) + var(--measure) + 10rem);
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+
+a { color: var(--ochre); text-underline-offset: .18em; text-decoration-thickness: .06em; }
+a:hover { color: var(--ink-2); }
+
+/* ───────────────────────────── masthead ───────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--slate); margin: 0 0 2.25rem;
+}
+.eyebrow a { color: inherit; text-decoration: none; }
+.eyebrow a:hover { color: var(--ochre); }
+
+.masthead { margin-bottom: 3.5rem; }
+
+.mast-grid {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.folio {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 400; line-height: .9;
+  color: var(--ochre);
+  letter-spacing: -.02em;
+  display: block;
+  padding-top: .35rem;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.7rem);
+  line-height: 1.12; font-weight: 600; letter-spacing: -.012em;
+  color: var(--ink-2);
+  margin: 0 0 .7rem;
+  max-width: 22ch;
+}
+
+.deck {
+  font-size: 1.05rem; font-style: italic; color: var(--slate);
+  margin: 0; max-width: var(--measure);
+}
+
+.byline {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 2.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* ───────────────────────────── contents ───────────────────────────────── */
+.toc {
+  margin: 0 0 3.5rem;
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.toc__h {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--slate); margin: 0 0 .7rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.toc li { margin: 0; border-top: 1px solid var(--hair); }
+.toc li:last-child { border-bottom: 1px solid var(--hair); }
+.toc a {
+  display: flex; gap: .9rem; align-items: baseline;
+  padding: .5rem 0; text-decoration: none; color: var(--ink);
+  font-size: .95rem;
+}
+.toc a span {
+  font-family: var(--mono); font-size: .72rem; color: var(--ochre);
+  flex: 0 0 2.6rem;
+}
+.toc a:hover { color: var(--ochre); }
+
+/* ───────────────────────────── headings ───────────────────────────────── */
+main h2, main h3, main h4 {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: baseline;
+  break-after: avoid; page-break-after: avoid;
+}
+
+main h2 {
+  font-size: 1.45rem; font-weight: 600; letter-spacing: -.008em;
+  line-height: 1.25; color: var(--ink-2);
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink-2);
+}
+main h2:first-child { margin-top: 0; }
+
+main h3 {
+  font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+  color: var(--ink-2);
+  margin: 2.3rem 0 .6rem;
+}
+
+main h4 {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 1.9rem 0 .5rem;
+}
+
+/* the margin rail: section numbers and timecodes, set like margin codes */
+.rail {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 400; letter-spacing: .04em;
+  color: var(--ochre);
+  text-align: right;
+  white-space: nowrap;
+  padding-top: .18em;
+}
+main h2 .rail { font-size: .95rem; }
+.ht { min-width: 0; }
+
+/* ───────────────────────────── body text ──────────────────────────────── */
+main p, main ul, main ol, main hr {
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gap));
+}
+main p { margin-top: 0; margin-bottom: 1.05rem; }
+
+main ul, main ol { padding-left: 1.15rem; margin-bottom: 1.25rem; }
+main li { margin-bottom: .42rem; }
+main li > ul, main li > ol { margin-top: .42rem; margin-bottom: .2rem; margin-left: 0; }
+
+main li.check { list-style: none; margin-left: -1.15rem; display: flex; gap: .6rem; }
+.box { font-family: var(--mono); color: var(--ochre); flex: 0 0 auto; }
+
+strong { font-weight: 700; color: var(--ink-2); }
+
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); padding: .1em .35em; border-radius: 2px;
+  color: #6E4A12;
+}
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2.6rem 0 2.6rem calc(var(--rail) + var(--gap)); }
+
+/* ───────────────────────────── asides ─────────────────────────────────── */
+.aside {
+  margin: 1.5rem 0 1.5rem calc(var(--rail) + var(--gap));
+  max-width: var(--measure);
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ochre);
+  break-inside: avoid;
+}
+.aside > p:last-child, .aside > ul:last-child, .aside > ol:last-child { margin-bottom: 0; }
+.aside p, .aside ul, .aside ol { margin-left: 0; max-width: none; }
+.aside ul, .aside ol { padding-left: 1.1rem; }
+.aside p { font-size: .97rem; }
+
+.aside--note { background: transparent; border-left-color: var(--hair); padding-top: .3rem; padding-bottom: .3rem; }
+.aside--note p { color: var(--slate); font-style: italic; }
+.aside__tag {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+  margin-bottom: .35rem;
+}
+
+/* ─────────────────── panels: forms and flow diagrams ──────────────────── */
+/* These are fill-in templates and process maps, not source code — so they
+   read as light paper forms, never inverted slabs. */
+.panel {
+  margin: 1.6rem 0 1.9rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.panel figcaption {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  padding: .55rem .95rem .45rem;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hair);
+}
+.panel pre {
+  margin: 0; padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: .765rem; line-height: 1.55;
+  color: #2C3242;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.panel--flow pre { color: var(--ink-2); }
+
+/* ───────────────────────────── tables ─────────────────────────────────── */
+.table-wrap {
+  margin: 1.5rem 0 2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 9rem);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .845rem;
+  line-height: 1.45;
+}
+thead th {
+  background: var(--ink-2); color: #F7F5F0;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  text-align: left; vertical-align: bottom;
+  padding: .6rem .75rem;
+  /* header labels must never split mid-word */
+  white-space: nowrap;
+}
+tbody td, tbody th {
+  padding: .62rem .75rem;
+  vertical-align: top;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-weight: 400;
+}
+tbody th[scope="row"] {
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-2); font-weight: 500;
+  line-height: 1.35;
+}
+/* first columns are labels — give them room so words stay whole */
+tbody td:first-child, tbody th:first-child, thead th:first-child { min-width: 7.75rem; }
+.t--stub tbody th[scope="row"],
+.t--stub thead th.stub { min-width: 9.5rem; }
+tbody tr:nth-child(even) { background: #F8F6F1; }
+table strong { color: var(--ink-2); }
+
+/* ───────────────────────────── colophon ───────────────────────────────── */
+.colophon {
+  margin-top: 4.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--hair);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--slate);
+  padding-left: calc(var(--rail) + var(--gap));
+}
+.colophon p { margin: 0; }
+
+/* ───────────────────────────── index page ─────────────────────────────── */
+.masthead--index { margin-bottom: 3rem; }
+.index-title {
+  font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.04;
+  font-weight: 600; letter-spacing: -.02em; color: var(--ink-2);
+  margin: 0 0 1.2rem; max-width: none;
+}
+.contents { list-style: none; margin: 0; padding: 0; max-width: none; }
+.contents li { border-top: 1px solid var(--hair); }
+.contents li:last-child { border-bottom: 1px solid var(--hair); }
+.contents a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: baseline;
+  padding: 1.05rem .25rem; text-decoration: none; color: var(--ink);
+  transition: background .12s ease;
+}
+.contents a:hover { background: var(--paper-2); }
+.contents .folio { font-size: 1.05rem; padding: 0; }
+.c-t { font-weight: 600; color: var(--ink-2); }
+.c-d { font-size: .92rem; color: var(--slate); font-style: italic; }
+
+/* ───────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 860px) {
+  :root { --rail: 0rem; --gap: 0rem; --measure: 100%; }
+  .sheet { padding: 2.25rem 1.25rem 3rem; }
+  main h2, main h3, main h4, .mast-grid { display: block; }
+  main p, main ul, main ol, main hr, .aside, .panel, .table-wrap, .toc, .colophon {
+    margin-left: 0; padding-left: 0;
+  }
+  .aside { padding-left: 1.1rem; }
+  /* dense reference tables scroll rather than compress — squeezing them is
+     what splits words mid-syllable */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 32rem; }
+  .table-wrap::after {
+    content: "Scroll for full table →";
+    display: block; font-family: var(--mono); font-size: .6rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--slate); padding: .4rem 0 .1rem;
+  }
+  .panel pre { padding-left: .9rem; }
+  .toc { padding-left: 0; }
+  .colophon { padding-left: 0; }
+  .rail {
+    display: inline-block; text-align: left; margin-bottom: .25rem;
+    padding-top: 0;
+  }
+  main h2 .rail, main h3 .rail { display: block; }
+  .folio { font-size: 1.6rem; margin-bottom: .5rem; }
+  .contents a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .c-d { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ───────────────────────────── print ──────────────────────────────────── */
+@media print {
+  :root { --rail: 5.5rem; --gap: 1rem; --measure: 100%; }
+  body { background: #fff; font-size: 10pt; }
+  .sheet { max-width: none; padding: 0; }
+  .toc, .skip, .colophon a { display: none; }
+  a { color: inherit; text-decoration: none; }
+  main h2 { break-after: avoid; }
+  .panel, .aside, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .panel pre { font-size: 7.6pt; white-space: pre-wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   The blocks below were ASCII in the source. They are research instruments —
+   forms, ladders, codebook entries, process maps — so they are set as such,
+   in the page's own type, never as monospace code.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp {
+  margin: 1.7rem 0 2.2rem calc(var(--rail) + var(--gap));
+  max-width: calc(var(--measure) + 6rem);
+  break-inside: avoid;
+}
+.cmp__cap {
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--slate);
+  margin: 0 0 .7rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* ── decision ladder ─────────────────────────────────────────────────── */
+.ladder { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__rule {
+  display: grid; grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: .9rem; align-items: start;
+  padding: .95rem 0; margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ladder__rule:first-child { border-top: 1px solid var(--hair); }
+.ladder__n {
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+  padding-top: .18rem;
+}
+.ladder__q {
+  font-weight: 600; color: var(--ink-2); margin: 0 0 .25rem;
+  font-size: 1rem; line-height: 1.4; max-width: none;
+}
+.ladder__gloss {
+  margin: 0 0 .5rem; font-style: italic; color: var(--slate);
+  font-size: .92rem; max-width: none;
+}
+.ladder__out { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ladder__out li {
+  position: relative; padding-left: 1.35rem; margin-bottom: .3rem;
+  font-size: .95rem;
+}
+.ladder__out li::before {
+  content: "→"; position: absolute; left: 0; top: 0;
+  color: var(--ochre); font-family: var(--mono); font-size: .85rem;
+}
+
+/* ── research form ───────────────────────────────────────────────────── */
+.cmp--form {
+  background: #FFFDF8;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--ink-2);
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+.cmp--form .cmp__cap { color: var(--ink-2); font-weight: 600; }
+
+.form__meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .4rem 1.6rem;
+  padding-bottom: 1rem; margin-bottom: .4rem;
+  border-bottom: 1px solid var(--hair);
+}
+.form__sec { margin-top: 1.4rem; }
+.form__h {
+  display: flex; align-items: baseline; gap: .65rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  margin: 0 0 .55rem;
+}
+.form__n {
+  color: var(--ochre); font-size: .68rem;
+  flex: 0 0 auto;
+}
+
+.fld { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .34rem; }
+.fld--sub { padding-left: 1.2rem; }
+.fld__l {
+  font-size: .875rem; color: var(--ink); flex: 0 0 auto; max-width: 68%;
+}
+.fld__fill {
+  flex: 1 1 auto; height: 0; align-self: flex-end;
+  border-bottom: 1px dotted #C8C2B4; margin-bottom: .22rem;
+}
+.fld__v {
+  font-size: .875rem; color: var(--ink-2); font-weight: 600;
+  flex: 1 1 auto; min-width: 0;
+}
+.fld--block { display: block; }
+.fld--block .fld__l { display: block; margin-bottom: .05rem; }
+.fld--block .fld__v { display: block; font-weight: 400; color: var(--ink); }
+.form--blank .fld__l { color: var(--slate); }
+
+/* ── codebook entries ────────────────────────────────────────────────── */
+.entry {
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  background: #FFFDF8; padding: 1.05rem 1.2rem; margin-bottom: 1rem;
+}
+.entry:last-child { margin-bottom: 0; }
+.entry__code {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  color: var(--ink-2); letter-spacing: .04em;
+  margin: 0 0 .7rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--hair); max-width: none;
+}
+.entry__dl { margin: 0; }
+.entry__row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .9rem; padding: .3rem 0;
+}
+.entry__row dt {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); padding-top: .2rem;
+}
+.entry__row dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* ── numbered process ────────────────────────────────────────────────── */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; max-width: none; }
+.steps li {
+  counter-increment: s; position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  border-top: 1px solid var(--hair); font-size: .95rem;
+}
+.steps li:last-child { border-bottom: 1px solid var(--hair); }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: .55rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--ochre);
+}
+
+/* ── label / description pairs ───────────────────────────────────────── */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.pair {
+  display: grid; grid-template-columns: 1.6rem 9.5rem minmax(0, 1fr);
+  gap: .9rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--hair);
+}
+.pairs .pair:last-child { border-bottom: 1px solid var(--hair); }
+.pair__n { font-family: var(--mono); font-size: .74rem; color: var(--ochre); }
+.pair__l {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+}
+.pair__d { font-size: .93rem; color: var(--ink); }
+
+/* ── the two-speed branch ────────────────────────────────────────────── */
+.cmp--branch { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.branch__src {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: #F7F5F0; border-radius: 2px;
+  padding: 1.1rem .6rem; text-align: center;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.branch__arms { display: grid; gap: .75rem; }
+.branch__arm {
+  position: relative; background: #FFFDF8;
+  border: 1px solid var(--hair); border-left: 3px solid var(--ochre);
+  padding: .8rem 1rem;
+}
+.branch__arm::before {
+  content: ""; position: absolute; left: -1.25rem; top: 50%;
+  width: 1.1rem; height: 1px; background: var(--hair);
+}
+.branch__arm h5 {
+  margin: 0 0 .3rem; font-size: .95rem; color: var(--ink-2);
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.branch__arm h5 em {
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--slate); font-style: normal;
+}
+.branch__arm p { margin: 0 0 .2rem; font-size: .88rem; max-width: none; }
+.branch__out { color: var(--ochre); font-style: italic; }
+
+.t--matrix tbody th[scope="row"] { font-family: var(--serif); font-size: .84rem; }
+
+@media (max-width: 860px) {
+  .cmp { margin-left: 0; }
+  .cmp--branch { grid-template-columns: 1fr; }
+  .branch__arm::before { display: none; }
+  .entry__row { grid-template-columns: 1fr; gap: .1rem; }
+  .pair { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .pair__d { grid-column: 2; }
+  .cmp--form { padding: 1.1rem 1rem 1.2rem; }
+  .fld { flex-wrap: wrap; }
+  .fld__l { max-width: 100%; }
+}
+.ph { color: var(--slate); font-style: italic; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html">Qualitative Employee Listening</a></p>
+    <div class="mast-grid">
+      <span class="folio">06</span>
+      <div>
+        <h1>Mixed-Methods Integration Protocol</h1>
+        <p class="deck">Joint displays, fit assessment, and the discordance protocol</p>
+      </div>
+    </div>
+    <p class="byline">Eldrin L. Deas, PhD</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents"><p class="toc__h">Contents</p><ol><li><a href="#the-standard-to-beat"><span>1</span>The standard to beat</a></li><li><a href="#choosing-the-design"><span>2</span>Choosing the design</a></li><li><a href="#sampling-from-quant-results-the-connecting-move"><span>3</span>Sampling from quant results (the connecting move)</a></li><li><a href="#joint-displays"><span>4</span>Joint displays</a></li><li><a href="#discordance-protocol"><span>5</span>Discordance protocol</a></li><li><a href="#assessing-fit"><span>6</span>Assessing fit</a></li><li><a href="#working-with-quantitative-colleagues"><span>7</span>Working with quantitative colleagues</a></li></ol></nav>
+
+  <main id="main">
+<h2 id="the-standard-to-beat"><span class="rail">1</span><span class="ht">The standard to beat</span></h2>
+<p>Most "mixed methods" employee listening is not mixed methods. It is a survey result with quotes underneath it. The quotes are chosen because they illustrate the number, which means they can only ever confirm it — and a method that can only confirm is not evidence.</p>
+<p>Real integration means the two strands are designed to interact at a specified point, and that the combination yields a <strong>meta-inference</strong>: a claim that requires both strands and follows from neither alone. If you can delete the qualitative section without changing the conclusion, there was no integration.</p>
+<h2 id="choosing-the-design"><span class="rail">2</span><span class="ht">Choosing the design</span></h2>
+<p>Integration happens at three levels — <strong>design</strong>, <strong>methods</strong>, and <strong>interpretation/reporting</strong> — and the design choice determines what's possible at the other two.</p>
+<div class="table-wrap"><table><thead><tr><th>Design</th><th>Sequence</th><th>Use when</th><th>Integration point</th></tr></thead><tbody><tr><td><strong>Explanatory sequential</strong></td><td>QUANT → qual</td><td>A survey result exists and isn't understood. The workhorse design for employee listening.</td><td>Qual sampling is <em>drawn from</em> quant results (connecting)</td></tr><tr><td><strong>Exploratory sequential</strong></td><td>QUAL → quant</td><td>A construct isn't well understood, or existing items don't capture what employees are actually experiencing</td><td>Qual findings <em>build</em> the instrument</td></tr><tr><td><strong>Convergent</strong></td><td>QUANT + qual simultaneously</td><td>Time-bounded evaluation where both are needed at once and neither can wait</td><td>Databases are <em>merged</em> at analysis</td></tr><tr><td><strong>Embedded</strong></td><td>Qual inside an ongoing quant program</td><td>Continuous listening; open-text analysis running alongside every cycle</td><td>Multiple linked points</td></tr></tbody></table></div>
+<p><strong>Four integration mechanics</strong> to name explicitly in the design brief:</p>
+<ul><li><strong>Connecting</strong> — one strand's results determine the other's sample (e.g., interview from the units at both tails of a score distribution)</li><li><strong>Building</strong> — one strand's results shape the other's instrument (e.g., qual themes become survey items)</li><li><strong>Merging</strong> — the two databases are brought together for joint analysis</li><li><strong>Embedding</strong> — the strands link at multiple points across a program</li></ul>
+<p>Naming the mechanic prevents the most common design failure: running two studies in parallel and calling their coexistence integration.</p>
+<h2 id="sampling-from-quant-results-the-connecting-move"><span class="rail">3</span><span class="ht">Sampling from quant results (the connecting move)</span></h2>
+<p>The highest-value explanatory design in employee listening is <strong>extreme-and-deviant case sampling on residuals</strong>, not on raw scores.</p>
+<p>Raw-score sampling ("interview the lowest-scoring teams") mostly rediscovers the things that already predict low scores — recent reorg, new manager, workload spike. Residual sampling asks the model what it expects each unit to score given its known characteristics, and then samples the units the model got <em>most wrong in both directions</em>. Those are the units where something is happening that the instrument doesn't capture, which is precisely what qualitative work is for.</p>
+<div class="cmp cmp--steps"><ol class="steps"><li>Model the outcome from known covariates (tenure mix, manager change, org size, function, region, prior cycle)</li><li>Compute residuals</li><li>Sample: top decile positive residual (outperforming their profile) top decile negative residual (underperforming their profile) plus a matched on-model comparison set</li><li>Interview blind — the moderator does not know which group a participant is in</li></ol></div>
+<p>The blinding matters and is cheap. A moderator who knows they're talking to a "problem unit" will find problems.</p>
+<h2 id="joint-displays"><span class="rail">4</span><span class="ht">Joint displays</span></h2>
+<p>A joint display is a single table or figure that puts both strands side by side and states the meta-inference explicitly. It is the artifact that makes integration visible rather than asserted.</p>
+<h3 id="4a-confirmation-expansion-discordance-display"><span class="ht">4a. Confirmation / expansion / discordance display</span></h3>
+<p>The primary format. One row per finding.</p>
+<div class="table-wrap"><table><thead><tr><th>Survey finding</th><th>Qualitative finding</th><th>Fit</th><th>Meta-inference</th><th>Confidence</th></tr></thead><tbody><tr><td><em>(item, direction, magnitude, cycles)</em></td><td><em>(theme, who it holds for)</em></td><td>Confirm / Expand / Discord</td><td><em>(what follows from both that follows from neither)</em></td><td>Tier + reasoning</td></tr></tbody></table></div>
+<h3 id="4b-segment-by-theme-display"><span class="ht">4b. Segment-by-theme display</span></h3>
+<p>Where the story is about <em>for whom</em>. Rows = themes; columns = segments; cells = both the quant indicator and a compressed qual characterization. Good for showing that a single score conceals two opposite experiences.</p>
+<h3 id="4c-trajectory-display"><span class="ht">4c. Trajectory display</span></h3>
+<p>Where the story is about <em>when</em>. Timeline with survey trend on one axis and qualitative events, program launches, and theme emergence marked against it. Useful for evaluating whether an intervention changed anything, and for catching the case where a score moved for reasons unrelated to the program that gets credited with it.</p>
+<h3 id="worked-example"><span class="ht">Worked example</span></h3>
+<div class="table-wrap"><table><thead><tr><th>Survey finding</th><th>Qualitative finding</th><th>Fit</th><th>Meta-inference</th></tr></thead><tbody><tr><td>"My manager is direct with me": 84 favorable, stable 4 cycles</td><td>Managers describe having the conversation; reports confirm it happened</td><td><strong>Confirm</strong></td><td>Directness is real and consistently enacted. This is not an avoidance problem.</td></tr><tr><td>"I receive feedback that helps me improve": 73 favorable, flat</td><td>Feedback is framed against a standard ("this isn't at the bar") rather than against an action ("do X instead"). Reports understand the assessment and cannot derive the behavior.</td><td><strong>Expand</strong></td><td>The 11-point gap is <strong>not a candor deficit — it's a translation deficit.</strong> Directness is being delivered as evaluation without conversion into action. Training managers to be more direct would address a problem we do not have.</td></tr><tr><td>Gap is 6 points wider in two regions</td><td>Regional managers report the same practice; reports in those regions describe reading the same words as a stronger negative signal than intended</td><td><strong>Expand</strong></td><td>Same behavior, different received meaning. Calibration is a localization problem, not a manager-quality problem.</td></tr><tr><td>Tenure &lt;12 months scores 9 points <em>higher</em> on the improvement item</td><td>Newer employees report the same unactionable framing but describe seeking clarification more readily</td><td><strong>Discord</strong></td><td>The score gap reverses the mechanism: newer employees aren't getting better feedback, they're <em>asking follow-up questions</em> that longer-tenured employees have stopped asking. <strong>This inverts the intervention target</strong> — the leverage is on follow-up norms, not on initial delivery. Flagged for confirmation before action.</td></tr></tbody></table></div>
+<p>That fourth row is the value of the whole method. A survey alone reads a favorable tenure gradient as good news about onboarding. The integrated read says something nearly opposite, and identifies a different lever.</p>
+<h2 id="discordance-protocol"><span class="rail">5</span><span class="ht">Discordance protocol</span></h2>
+<p>When strands disagree, the disagreement is escalated as a finding. It is never smoothed, and neither strand automatically wins.</p>
+<p><strong>Adjudication sequence:</strong></p>
+<ol><li><strong>Construct check.</strong> Are both strands measuring the same thing? The most frequent cause of apparent discordance is that the survey item and the interview question use the same word for different constructs. Check the item wording against the code definition before anything else.</li><li><strong>Population check.</strong> Did the qual sample cover the population the quant finding is about? A discordance between a global survey result and interviews in three markets is not a discordance; it is a scope mismatch.</li><li><strong>Temporal check.</strong> Same period? A survey fielded before a reorg and interviews conducted after are describing different organizations.</li><li><strong>Selection check.</strong> Who opted into the qualitative work, and how does that population differ from survey respondents?</li><li><strong>Level check.</strong> Is the quant finding an aggregate that conceals two opposed subgroups? Aggregation artifacts are the single most common source of genuine discordance in people data — a flat mean can hide two populations moving hard in opposite directions.</li><li><strong>If 1–5 clear it: the discordance is real, and it is the finding.</strong> Report it as such, with both accounts intact and a stated hypothesis about the mechanism. Recommend the specific additional evidence that would resolve it.</li></ol>
+<p><strong>What is never done:</strong> dropping the qualitative strand because it disagrees with the number; dropping the number because interviews felt more vivid; splitting the difference into a claim that neither strand supports.</p>
+<h2 id="assessing-fit"><span class="rail">6</span><span class="ht">Assessing fit</span></h2>
+<p>Three possible relationships between strands, all legitimate results:</p>
+<ul><li><strong>Confirmation</strong> — the strands agree. Adds confidence; adds no new information. Report briefly and move on. A report full of confirmations is a report that didn't need the qualitative strand.</li><li><strong>Expansion</strong> — the strands address different aspects and together produce a fuller account. The most common productive outcome, and where the meta-inference usually lives.</li><li><strong>Discordance</strong> — the strands conflict. The most informative outcome, and the one most often suppressed.</li></ul>
+<p>Every integrated report states the fit for each finding. Readers need to know whether they are looking at a confirmed number, a reinterpreted one, or a contested one, and they need to know it without reading the methods appendix.</p>
+<h2 id="working-with-quantitative-colleagues"><span class="rail">7</span><span class="ht">Working with quantitative colleagues</span></h2>
+<p>Practical commitments that make the partnership function:</p>
+<ul><li><strong>Co-design before either strand fields.</strong> Integration decided after data collection is limited to narrative juxtaposition — the weakest form.</li><li><strong>The qual researcher reads the item wording; the quant researcher reads the protocol.</strong> Both, before fielding. Nearly every construct mismatch is catchable here and almost nowhere else.</li><li><strong>Share the residual model, not just the scores.</strong> Sampling on residuals requires it.</li><li><strong>Agree in advance on what discordance triggers.</strong> Deciding how to handle a conflict while looking at the conflict is how conflicts get resolved politically.</li><li><strong>Neither strand is the "real" data.</strong> The survey is not the truth that qual illustrates; qual is not the truth that the survey approximates. They measure different things and the meta-inference is the product.</li></ul>
+  </main>
+
+  <footer class="colophon">
+    <p><a href="index.html">← All documents</a></p>
+    <p>Eldrin L. Deas, PhD</p>
+  </footer>
+</div>
+</body>
+</html>
