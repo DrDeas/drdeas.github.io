@@ -636,6 +636,13 @@ function parseBoard(url) {
     const match = pattern.exec(url);
     if (match) return { ats, token: match[1] };
   }
+  // Eightfold career sites sit on the employer's own address.
+  try {
+    const link = new URL(url);
+    const known = { "explore.jobs.netflix.net": "netflix.com" };
+    const domain = known[link.hostname] || (link.hostname.endsWith(".eightfold.ai") ? link.searchParams.get("domain") : "");
+    if (domain) return { ats: "eightfold", token: `${link.hostname}|${domain}`, name: domain.split(".")[0].replace(/^./, (c) => c.toUpperCase()) };
+  } catch { /* not a link */ }
   return null;
 }
 
@@ -661,7 +668,7 @@ function viewInterests() {
   const boardUrl = h("input", { type: "url", placeholder: "https://boards.greenhouse.io/company", "aria-label": "Careers page link" });
   const addBoard = () => {
     const found = parseBoard(boardUrl.value);
-    if (!found) return toast("Paste a careers link from Greenhouse, Lever or Ashby (the address usually contains one of those names).", "error");
+    if (!found) return toast("That careers site is not one the bot can read yet. Greenhouse, Lever, Ashby and Eightfold links work; for others, ask for it to be added or submit postings on the Add a job page.", "error");
     if (!d.companies.some((c) => c.ats === found.ats && c.token === found.token)) d.companies.push({ name: found.token, ...found });
     render();
   };
@@ -710,7 +717,7 @@ function viewInterests() {
           h("span", null, h("span", { class: "name" }, company.name), h("span", { class: "hint" }, `  ${company.ats}`)),
           h("button", { class: "btn small ghost", type: "button", "aria-label": `Remove ${company.name}`, onclick: () => { d.companies.splice(index, 1); render(); } }, "Remove")))),
         h("div", { class: "row" }, boardUrl, h("button", { class: "btn", type: "button", onclick: addBoard }, "Add employer")),
-        h("p", { class: "hint" }, "Paste the organisation's careers link. Greenhouse, Lever and Ashby pages are supported.")),
+        h("p", { class: "hint" }, "Paste the organisation's careers link. Greenhouse, Lever, Ashby and Eightfold (e.g. Netflix) pages are supported.")),
       h("section", { class: "card panel stack" },
         h("h2", null, "Job boards"),
         h("div", null, Object.entries(SOURCE_LABELS).map(([key, label]) => h("div", { class: "list-row" },
